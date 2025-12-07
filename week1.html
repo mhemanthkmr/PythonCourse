@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 1: Python Basics & Syntax</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, sans-serif;
+        }
+        :root {
+            --primary: #3776ab;
+            --primary-dark: #2d5f8f;
+            --secondary: #ffd43b;
+            --accent: #4b8bbe;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --light-gray: #e9ecef;
+            --success: #4ade80;
+            --warning: #ff9500;
+            --card-shadow: 0 10px 30px rgba(55, 118, 171, 0.15);
+            --border-radius: 16px;
+            --transition: all 0.3s ease;
+        }
+        body {
+            background: linear-gradient(135deg, #f0f4f8 0%, #e1ecf4 100%);
+            color: var(--dark);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .slideshow-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+            background: white;
+            height: 85vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .slide {
+            display: none;
+            padding: 50px;
+            flex: 1;
+            overflow-y: auto;
+        }
+        .slide.active {
+            display: block;
+            animation: slideIn 0.5s ease-out;
+        }
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .slide-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 40px;
+            padding-bottom: 25px;
+            border-bottom: 2px solid var(--light-gray);
+        }
+        .slide-number {
+            background: var(--primary);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-right: 20px;
+            flex-shrink: 0;
+        }
+        .slide-title {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin: 0;
+        }
+        .content-section {
+            margin-bottom: 30px;
+        }
+        .content-section h3 {
+            font-size: 1.6rem;
+            margin-bottom: 20px;
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+        }
+        .content-section h3 i {
+            margin-right: 12px;
+            color: var(--primary);
+        }
+        .content-section p {
+            margin-bottom: 15px;
+            color: var(--dark);
+            font-size: 1.15rem;
+            line-height: 1.7;
+        }
+        .code-container {
+            position: relative;
+            margin: 25px 0;
+        }
+        .code-block {
+            background: #1e3a5f;
+            color: #e8f4fd;
+            padding: 25px;
+            border-radius: 14px;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 1.1rem;
+            overflow-x: auto;
+            line-height: 1.6;
+            border-left: 4px solid var(--secondary);
+            margin: 0;
+        }
+        .copy-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 14px;
+            transition: var(--transition);
+            z-index: 10;
+        }
+        .copy-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+        .copy-btn.copied {
+            background: var(--success);
+        }
+        .highlight {
+            background: rgba(255, 212, 59, 0.2);
+            color: var(--primary-dark);
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-weight: 600;
+            font-family: 'Fira Code', monospace;
+            font-size: 1.05rem;
+        }
+        .relationship-diagram {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 35px 0;
+            flex-wrap: wrap;
+            gap: 30px;
+        }
+        .entity {
+            background: white;
+            border: 2px solid var(--primary);
+            border-radius: 14px;
+            padding: 25px;
+            min-width: 220px;
+            text-align: center;
+            box-shadow: 0 6px 16px rgba(55, 118, 171, 0.15);
+        }
+        .entity h4 {
+            color: var(--primary-dark);
+            margin-bottom: 18px;
+            font-size: 1.4rem;
+            font-weight: 600;
+        }
+        .entity p {
+            color: var(--gray);
+            font-size: 1.05rem;
+            margin: 6px 0;
+            line-height: 1.5;
+        }
+        .arrow {
+            font-size: 2.5rem;
+            color: var(--success);
+            margin: 0 25px;
+        }
+        .lab-section {
+            background: linear-gradient(135deg, rgba(55, 118, 171, 0.1) 0%, rgba(255, 212, 59, 0.1) 100%);
+            border-radius: 14px;
+            padding: 30px;
+            margin-top: 30px;
+            border-left: 4px solid var(--secondary);
+        }
+        .lab-section h3 {
+            color: var(--secondary);
+            margin-bottom: 20px;
+            font-size: 1.6rem;
+        }
+        .steps-list {
+            padding-left: 30px;
+        }
+        .steps-list li {
+            margin-bottom: 12px;
+            color: var(--dark);
+            font-size: 1.15rem;
+            line-height: 1.6;
+        }
+        /* Custom list styling with single blue dot */
+        .custom-list {
+            padding-left: 20px;
+            margin: 20px 0;
+            list-style: none;
+        }
+        .custom-list li {
+            position: relative;
+            padding-left: 25px;
+            margin-bottom: 12px;
+            color: var(--dark);
+            font-size: 1.15rem;
+            line-height: 1.6;
+        }
+        .custom-list li:before {
+            content: "•";
+            position: absolute;
+            left: 0;
+            color: var(--primary);
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        /* Important Notes section */
+        .important-notes {
+            background: #f8f9fa;
+            border-left: 4px solid var(--warning);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 25px 0;
+        }
+        .important-notes h4 {
+            color: var(--warning);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            font-size: 1.3rem;
+        }
+        .important-notes h4 i {
+            margin-right: 10px;
+        }
+        .important-notes ul {
+            padding-left: 20px;
+            margin: 10px 0;
+        }
+        .important-notes li {
+            position: relative;
+            padding-left: 25px;
+            margin-bottom: 10px;
+            color: var(--dark);
+            font-size: 1.1rem;
+            line-height: 1.6;
+            list-style: none;
+        }
+        .important-notes li:before {
+            content: "•";
+            position: absolute;
+            left: 0;
+            color: var(--warning);
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        .important-notes li code {
+            background: #e9ecef;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.95rem;
+        }
+        /* Navigation */
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 25px 50px;
+            background: var(--light);
+            border-top: 1px solid var(--light-gray);
+        }
+        .nav-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 22px;
+            transition: var(--transition);
+            box-shadow: 0 6px 15px rgba(55, 118, 171, 0.4);
+        }
+        .nav-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-3px);
+        }
+        .nav-btn:disabled {
+            background: var(--light-gray);
+            color: var(--gray);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        .slide-counter {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--gray);
+        }
+        /* Fullscreen button */
+        .fullscreen-btn {
+            background: var(--secondary);
+            color: var(--dark);
+            border: none;
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 20px;
+            transition: var(--transition);
+            box-shadow: 0 6px 15px rgba(255, 212, 59, 0.4);
+            margin-left: 15px;
+        }
+        .fullscreen-btn:hover {
+            background: #e6c035;
+            transform: translateY(-3px);
+        }
+        /* Title slide */
+        .title-slide {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            height: 100%;
+            padding: 60px;
+            background: linear-gradient(135deg, #2d5f8f 0%, #3776ab 70%, #ffd43b 100%);
+            color: white;
+        }
+        .title-slide h1 {
+            font-size: 3.5rem;
+            margin-bottom: 25px;
+            font-weight: 800;
+            text-shadow: 0 3px 15px rgba(0,0,0,0.3);
+            color: white;
+        }
+        .title-slide .subtitle {
+            font-size: 1.8rem;
+            font-weight: 300;
+            max-width: 900px;
+            line-height: 1.6;
+            opacity: 0.95;
+            color: white;
+        }
+        /* Progress bar */
+        .progress-container {
+            height: 8px;
+            background: var(--light-gray);
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 10;
+        }
+        .progress-bar {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        /* Fullscreen styles */
+        .fullscreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1000;
+            border-radius: 0;
+            margin: 0;
+            padding: 0;
+            box-shadow: none;
+        }
+        .fullscreen .navigation {
+            padding: 25px 40px;
+        }
+        /* Responsive design */
+        @media (max-width: 1200px) {
+            .slideshow-container {
+                max-width: 1000px;
+            }
+            .slide {
+                padding: 40px;
+            }
+            .slide-title {
+                font-size: 2.0rem;
+            }
+            .title-slide h1 {
+                font-size: 3.0rem;
+            }
+            .title-slide .subtitle {
+                font-size: 1.6rem;
+            }
+        }
+        @media (max-width: 992px) {
+            .slideshow-container {
+                max-width: 800px;
+                height: 88vh;
+            }
+            .slide {
+                padding: 35px;
+            }
+            .slide-header {
+                margin-bottom: 30px;
+            }
+            .slide-title {
+                font-size: 1.8rem;
+            }
+            .title-slide h1 {
+                font-size: 2.6rem;
+            }
+            .title-slide .subtitle {
+                font-size: 1.4rem;
+            }
+            .code-block {
+                font-size: 1.0rem;
+                padding: 20px;
+            }
+            .copy-btn {
+                top: 12px;
+                right: 12px;
+                width: 32px;
+                height: 32px;
+                font-size: 12px;
+            }
+            .important-notes {
+                padding: 15px;
+            }
+            .important-notes h4 {
+                font-size: 1.2rem;
+            }
+            .important-notes li {
+                font-size: 1.0rem;
+            }
+        }
+        @media (max-width: 768px) {
+            .slideshow-container {
+                height: 90vh;
+                margin: 10px;
+            }
+            .slide {
+                padding: 25px;
+            }
+            .slide-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .slide-number {
+                margin-bottom: 15px;
+                width: 40px;
+                height: 40px;
+                font-size: 1rem;
+            }
+            .slide-title {
+                font-size: 1.5rem;
+            }
+            .title-slide h1 {
+                font-size: 2.2rem;
+            }
+            .title-slide .subtitle {
+                font-size: 1.2rem;
+            }
+            .navigation {
+                padding: 20px 30px;
+            }
+            .nav-btn, .fullscreen-btn {
+                width: 45px;
+                height: 45px;
+                font-size: 18px;
+            }
+            .slide-counter {
+                font-size: 1.1rem;
+            }
+            .code-block {
+                padding: 18px;
+            }
+            .copy-btn {
+                top: 10px;
+                right: 10px;
+                width: 30px;
+                height: 30px;
+                font-size: 11px;
+            }
+            .custom-list li {
+                font-size: 1.1rem;
+            }
+        }
+        @media (max-width: 480px) {
+            .title-slide h1 {
+                font-size: 1.9rem;
+            }
+            .title-slide .subtitle {
+                font-size: 1.05rem;
+            }
+            .slide-title {
+                font-size: 1.4rem;
+            }
+            .code-block {
+                padding: 15px;
+                font-size: 0.9rem;
+            }
+            .content-section h3 {
+                font-size: 1.3rem;
+            }
+            .navigation {
+                flex-direction: column;
+                gap: 15px;
+            }
+            .slide-counter {
+                order: -1;
+            }
+            .copy-btn {
+                top: 8px;
+                right: 8px;
+                width: 28px;
+                height: 28px;
+                font-size: 10px;
+            }
+            .important-notes {
+                padding: 12px;
+            }
+            .important-notes h4 {
+                font-size: 1.1rem;
+            }
+            .important-notes li {
+                font-size: 0.95rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="slideshow-container" id="slideshowContainer">
+    <!-- Progress bar -->
+    <div class="progress-container">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+    <!-- Title Slide -->
+    <div class="slide active" data-slide="0">
+        <div class="title-slide">
+            <h1>Week 1: Python Basics & Syntax</h1>
+            <div class="subtitle">Week Goal: Master Python basics, syntax, and variables to start your programming journey</div>
+        </div>
+    </div>
+    <!-- Slide 1: Python Installation & Setup -->
+    <div class="slide" data-slide="1">
+        <div class="slide-header">
+            <div class="slide-number">1</div>
+            <h2 class="slide-title">Python Installation & IDE Setup</h2>
+        </div>
+        <div class="content-section">
+            <p>Setting up your Python development environment for coding success.</p>
+            <h3><i class="fab fa-python"></i> Installing Python:</h3>
+            <ul class="custom-list">
+                <li>Visit <span class="highlight">python.org</span> and download Python 3.x</li>
+                <li>Run installer and check <span class="highlight">"Add Python to PATH"</span></li>
+                <li>Verify: Open command prompt and type <span class="highlight">python --version</span></li>
+            </ul>
+            <h3><i class="fas fa-laptop-code"></i> IDE Options:</h3>
+            <ul class="custom-list">
+                <li><strong>VS Code:</strong> Lightweight, free, excellent Python extension</li>
+                <li><strong>PyCharm:</strong> Full-featured IDE, great for beginners</li>
+                <li><strong>Jupyter Notebook:</strong> Interactive coding, perfect for learning</li>
+            </ul>
+            <div class="code-container">
+                <pre class="code-block" id="code1"># Test your Python installation
+print("Hello, Python World!")
+print("Python is working correctly!")</pre>
+                <button class="copy-btn" onclick="copyCode('code1')">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+    <!-- Slide 2: Basic Syntax -->
+    <div class="slide" data-slide="2">
+        <div class="slide-header">
+            <div class="slide-number">2</div>
+            <h2 class="slide-title">Basic Python Syntax</h2>
+        </div>
+        <div class="content-section">
+            <p>Understanding Python's fundamental syntax rules and conventions.</p>
+            <h3><i class="fas fa-comment"></i> Comments:</h3>
+            <div class="code-container">
+                <pre class="code-block" id="code2"># This is a single-line comment
+print("Hello, World!")  # Comment at end of line
+
+"""
+This is a multi-line comment
+or docstring. Use triple quotes.
+"""</pre>
+                <button class="copy-btn" onclick="copyCode('code2')">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+            <h3><i class="fas fa-indent"></i> Indentation:</h3>
+            <div class="code-container">
+                <pre class="code-block" id="code3"># Python uses indentation to define code blocks
+if True:
+    print("This is indented")  # 4 spaces
+    print("This is also indented")
+print("This is not indented")</pre>
+                <button class="copy-btn" onclick="copyCode('code3')">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+            <h3><i class="fas fa-terminal"></i> Input and Output:</h3>
+            <div class="code-container">
+                <pre class="code-block" id="code4"># Output with print()
+print("Hello, World!")
+print("Python", "is", "awesome!")
+
+# Input from user
+name = input("What's your name? ")
+print("Hello,", name)</pre>
+                <button class="copy-btn" onclick="copyCode('code4')">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+    <!-- Slide 3: Variables and Data Types -->
+    <div class="slide" data-slide="3">
+        <div class="slide-header">
+            <div class="slide-number">3</div>
+            <h2 class="slide-title">Variables & Data Types</h2>
+        </div>
+        <div class="content-section">
+            <p>Working with different types of data in Python programming.</p>
+            <h3><i class="fas fa-tag"></i> Variable Assignment:</h3>
+            <div class="code-container">
+                <pre class="code-block" id="code5"># Variables don't need declaration
+name = "Alice"
+age = 25
+height = 5.6
+is_student = True
+
+# Multiple assignment
+x, y, z = 1, 2, 3
+a = b = c = 0</pre>
+                <button class="copy-btn" onclick="copyCode('code5')">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+            <h3><i class="fas fa-list"></i> Data Types:</h3>
+            <ul class="custom-list">
+                <li><strong>Integer (int):</strong> Whole numbers: 42, -17, 0</li>
+                <li><strong>Float:</strong> Decimal numbers: 3.14, -2.5, 0.0</li>
+                <li><strong>String (str):</strong> Text: "Hello", 'Python', "123"</li>
+                <li><strong>Boolean (bool):</strong> True or False values</li>
+            </ul>
+            <div class="code-container">
+                <pre class="code-block" id="code6"># Check data types
+print(type(42))        # &lt;class 'int'&gt;
+print(type(3.14))      # &lt;class 'float'&gt;
+print(type("Hello"))   # &lt;class 'str'&gt;
+print(type(True))      # &lt;class 'bool'&gt;</pre>
+                <button class="copy-btn" onclick="copyCode('code6')">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+    <!-- Slide 4: Basic Operators -->
+    <div class="slide" data-slide="4">
+        <div class="slide-header">
+            <div class="slide-number">4</div>
+            <h2 class="slide-title">Basic Operators</h2>
+        </div>
+        <div class="content-section">
+            <p>Performing calculations and comparisons using Python operators.</p>
+            <h3><i class="fas fa-plus"></i> Arithmetic Operators:</h3>
+            <div class="code-container">
+                <pre class="code-block" id="code7"># Basic arithmetic
+print(10 + 5)    # Addition: 15
+print(10 - 3)    # Subtraction: 7
+print(4 * 3)     # Multiplication: 12
+print(15 / 3)    # Division: 5.0 (always float)
+print(17 % 5)    # Modulus (remainder): 2
+print(17 // 5)   # Floor division: 3
+print(2 ** 3)    # Exponentiation: 8</pre>
+                <button class="copy-btn" onclick="copyCode('code7')">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+            <h3><i class="fas fa-equals"></i> Assignment Operators:</h3>
+            <div class="code-container">
+                <pre class="code-block" id="code8"># Assignment operators
+x = 10
+x += 5    # x = x + 5, now x is 15
+x -= 3    # x = x - 3, now x is 12
+x *= 2    # x = x * 2, now x is 24
+x /= 4    # x = x / 4, now x is 6.0
+x **= 2   # x = x ** 2, now x is 36.0</pre>
+                <button class="copy-btn" onclick="copyCode('code8')">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+            <h3><i class="fas fa-balance-scale"></i> Comparison Operators:</h3>
+            <div class="code-container">
+                <pre class="code-block" id="code9"># Comparison operators (return True/False)
+print(5 == 5)    # Equal: True
+print(5 != 3)    # Not equal: True
+print(5 > 3)     # Greater than: True
+print(5 < 3)     # Less than: False
+print(5 >= 5)    # Greater or equal: True
+print(5 <= 3)    # Less or equal: False</pre>
+                <button class="copy-btn" onclick="copyCode('code9')">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+    <!-- Slide 5: Type Conversion -->
+    <div class="slide" data-slide="5">
+        <div class="slide-header">
+            <div class="slide-number">5</div>
+            <h2 class="slide-title">Type Conversion</h2>
+        </div>
+        <div class="content-section">
+            <p>Converting between different data types in Python programming.</p>
+            <h3><i class="fas fa-arrows-alt-h"></i> Converting Between Types:</h3>
+            <div class="code-container">
+                <pre class="code-block" id="code10"># String to number
+age_str = "25"
+age_int = int(age_str)      # Convert to integer
+height_str = "5.6"
+height_float = float(height_str)  # Convert to float
+
+# Number to string
+number = 42
+number_str = str(number)    # Convert to string
+
+# Boolean conversions
+print(bool(1))      # True
+print(bool(0))      # False
+print(bool(""))     # False (empty string)
+print(bool("Hi"))   # True (non-empty string)</pre>
+                <button class="copy-btn" onclick="copyCode('code10')">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+            <h3><i class="fas fa-keyboard"></i> Working with User Input:</h3>
+            <div class="code-container">
+                <pre class="code-block" id="code11"># input() always returns a string
+user_age = input("Enter your age: ")
+print(type(user_age))  # &lt;class 'str'&gt;
+
+# Convert to use in calculations
+age = int(user_age)
+next_year = age + 1
+print(f"Next year you'll be {next_year}")
+
+# Handle multiple inputs
+name = input("Name: ")
+age = int(input("Age: "))
+height = float(input("Height: "))</pre>
+                <button class="copy-btn" onclick="copyCode('code11')">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+    <!-- Slide 6: String Operations & Formatting -->
+    <div class="slide" data-slide="6">
+        <div class="slide-header">
+            <div class="slide-number">6</div>
+            <h2 class="slide-title">String Operations & Formatting</h2>
+        </div>
+        <div class="content-section">
+            <p>Working with text data using string operations and modern formatting techniques.</p>
+            <h3><i class="fas fa-link"></i> String Concatenation:</h3>
+            <div class="code-container">
+                <pre class="code-block" id="code12"># String concatenation
+first_name = "John"
+last_name = "Doe"
+full_name = first_name + " " + last_name
+print(full_name)  # John Doe
+
+# String repetition
+laugh = "Ha" * 3
+print(laugh)  # HaHaHa</pre>
+                <button class="copy-btn" onclick="copyCode('code12')">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+            <h3><i class="fas fa-magic"></i> F-Strings (Formatted Strings):</h3>
+            <div class="code-container">
+                <pre class="code-block" id="code13"># F-strings (Python 3.6+)
+name = "Alice"
+age = 25
+height = 5.6
+
+# Basic f-string
+greeting = f"Hello, {name}!"
+print(greeting)
+
+# F-string with expressions
+message = f"{name} is {age} years old and {height} feet tall"
+print(message)
+
+# F-string with calculations
+print(f"Next year, {name} will be {age + 1}")
+
+# Formatting numbers
+price = 19.99
+print(f"Price: ${price:.2f}")  # Price: $19.99</pre>
+                <button class="copy-btn" onclick="copyCode('code13')">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+            <h3><i class="fas fa-tools"></i> String Methods:</h3>
+            <div class="code-container">
+                <pre class="code-block" id="code14"># Common string methods
+text = "python programming"
+
+print(text.upper())        # PYTHON PROGRAMMING
+print(text.lower())        # python programming
+print(text.title())        # Python Programming
+print(text.capitalize())   # Python programming
+
+print(text.replace("python", "Python"))  # Python programming
+print(text.split())        # ['python', 'programming']
+print(len(text))          # 18 (length of string)</pre>
+                <button class="copy-btn" onclick="copyCode('code14')">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+    <!-- Slide 7: Mini-Projects -->
+    <div class="slide" data-slide="7">
+        <div class="slide-header">
+            <div class="slide-number">7</div>
+            <h2 class="slide-title">Mini-Projects</h2>
+        </div>
+        <div class="content-section">
+            <p>Apply your Python basics knowledge with these hands-on projects.</p>
+            <h3><i class="fas fa-calculator"></i> Project 1: Simple Calculator</h3>
+            <div class="code-container">
+                <pre class="code-block" id="code15"># Simple Calculator
+print("=== Simple Calculator ===")
+num1 = float(input("Enter first number: "))
+operator = input("Enter operator (+, -, *, /): ")
+num2 = float(input("Enter second number: "))
+
+if operator == "+":
+    result = num1 + num2
+elif operator == "-":
+    result = num1 - num2
+elif operator == "*":
+    result = num1 * num2
+elif operator == "/":
+    result = num1 / num2
+else:
+    result = "Invalid operator"
+
+print(f"Result: {num1} {operator} {num2} = {result}")</pre>
+                <button class="copy-btn" onclick="copyCode('code15')">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+            <h3><i class="fas fa-book"></i> Project 2: Mad Libs Generator</h3>
+            <div class="code-container">
+                <pre class="code-block" id="code16"># Mad Libs Story Generator
+print("=== Mad Libs Story Generator ===")
+name = input("Enter a name: ")
+adjective1 = input("Enter an adjective: ")
+noun1 = input("Enter a noun: ")
+verb = input("Enter a verb: ")
+adjective2 = input("Enter another adjective: ")
+noun2 = input("Enter another noun: ")
+
+story = f"""
+Once upon a time, there was a {adjective1} person named {name}.
+{name} loved to {verb} with their {noun1}.
+One day, they found a {adjective2} {noun2} in the forest.
+It was the most amazing adventure {name} ever had!
+"""
+
+print("\n=== Your Story ===")
+print(story)</pre>
+                <button class="copy-btn" onclick="copyCode('code16')">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+    <!-- Slide 8: Practice Exercises -->
+    <div class="slide" data-slide="8">
+        <div class="slide-header">
+            <div class="slide-number">8</div>
+            <h2 class="slide-title">Practice Exercises</h2>
+        </div>
+        <div class="content-section">
+            <h3><i class="fas fa-dumbbell"></i> Basic Exercises:</h3>
+            <ul class="custom-list">
+                <li>Create variables for your name, age, and favorite color</li>
+                <li>Write a program that calculates the area of a rectangle</li>
+                <li>Ask user for temperature in Celsius, convert to Fahrenheit</li>
+                <li>Create a program that greets users with their name</li>
+            </ul>
+            <h3><i class="fas fa-brain"></i> Challenge Exercises:</h3>
+            <ul class="custom-list">
+                <li>Build a tip calculator that calculates 15%, 18%, and 20% tips</li>
+                <li>Create a program that converts seconds to hours, minutes, seconds</li>
+                <li>Make a simple unit converter (feet to meters, etc.)</li>
+                <li>Build a program that calculates compound interest</li>
+            </ul>
+            <div class="important-notes">
+                <h4><i class="fas fa-lightbulb"></i> Key Concepts to Remember:</h4>
+                <ul>
+                    <li>Use <span class="highlight">input()</span> for user input (always returns string)</li>
+                    <li>Convert data types with <span class="highlight">int()</span>, <span class="highlight">float()</span>, <span class="highlight">str()</span></li>
+                    <li>Use f-strings for clean string formatting</li>
+                    <li>Remember operator precedence: ** > *, /, //, % > +, -</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="navigation">
+        <button class="nav-btn prev-btn" onclick="changeSlide(-1)" aria-label="Previous slide">
+            <i class="fas fa-chevron-left"></i>
+        </button>
+        <div class="slide-counter">
+            <span id="currentSlide">1</span> / <span id="totalSlides">8</span>
+        </div>
+        <div style="display: flex; align-items: center;">
+            <button class="nav-btn next-btn" onclick="changeSlide(1)" aria-label="Next slide">
+                <i class="fas fa-chevron-right"></i>
+            </button>
+            <button class="fullscreen-btn" onclick="toggleFullscreen()" aria-label="Toggle fullscreen" id="fullscreenBtn">
+                <i class="fas fa-expand"></i>
+            </button>
+        </div>
+    </div>
+</div>
+    <script>
+        let currentSlide = 0;
+        const totalSlides = 8;
+        const slideshowContainer = document.getElementById('slideshowContainer');
+        const fullscreenBtn = document.getElementById('fullscreenBtn');
+        let isFullscreen = false;
+        // Update slide counter display
+        function updateSlideCounter() {
+            document.getElementById('currentSlide').textContent = currentSlide === 0 ? 1 : currentSlide;
+            document.getElementById('totalSlides').textContent = totalSlides;
+        }
+        // Update progress bar
+        function updateProgressBar() {
+            const progressBar = document.getElementById('progressBar');
+            const progress = currentSlide === 0 ? 0 : (currentSlide / totalSlides) * 100;
+            progressBar.style.width = `${progress}%`;
+        }
+        // Go to specific slide
+        function goToSlide(slideIndex) {
+            // Hide all slides
+            document.querySelectorAll('.slide').forEach(slide => {
+                slide.classList.remove('active');
+            });
+            // Show the requested slide
+            currentSlide = slideIndex;
+            document.querySelector(`.slide[data-slide="${currentSlide}"]`).classList.add('active');
+            // Update UI
+            updateSlideCounter();
+            updateProgressBar();
+            // Update navigation buttons
+            document.querySelector('.prev-btn').disabled = currentSlide === 0;
+            document.querySelector('.next-btn').disabled = currentSlide === totalSlides;
+        }
+        // Change slide (next/prev)
+        function changeSlide(direction) {
+            let newSlide = currentSlide + direction;
+            // Ensure we stay within bounds
+            if (newSlide < 0) newSlide = 0;
+            if (newSlide > totalSlides) newSlide = totalSlides;
+            goToSlide(newSlide);
+        }
+        // Copy code to clipboard
+        function copyCode(codeId) {
+            const codeElement = document.getElementById(codeId);
+            if (!codeElement) return;
+            
+            const textToCopy = codeElement.textContent;
+            const copyBtn = codeElement.parentElement.querySelector('.copy-btn');
+            
+            // Try modern Clipboard API first
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(textToCopy).then(() => {
+                    showCopySuccess(copyBtn);
+                }).catch(() => {
+                    fallbackCopy(textToCopy, copyBtn);
+                });
+            } else {
+                fallbackCopy(textToCopy, copyBtn);
+            }
+        }
+        
+        // Fallback copy method
+        function fallbackCopy(text, copyBtn) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.focus();
+            textarea.select();
+            
+            try {
+                document.execCommand('copy');
+                showCopySuccess(copyBtn);
+            } catch (err) {
+                console.error('Copy failed:', err);
+            }
+            
+            document.body.removeChild(textarea);
+        }
+        
+        // Show copy success feedback
+        function showCopySuccess(copyBtn) {
+            if (!copyBtn) return;
+            copyBtn.innerHTML = '<i class="fas fa-check"></i>';
+            copyBtn.classList.add('copied');
+            
+            setTimeout(() => {
+                copyBtn.innerHTML = '<i class="fas fa-copy"></i>';
+                copyBtn.classList.remove('copied');
+            }, 2000);
+        }
+        // Toggle fullscreen mode - FIXED VERSION
+        function toggleFullscreen() {
+            if (!document.fullscreenElement && 
+                !document.mozFullScreenElement && 
+                !document.webkitFullscreenElement && 
+                !document.msFullscreenElement) {
+                // Enter fullscreen
+                if (slideshowContainer.requestFullscreen) {
+                    slideshowContainer.requestFullscreen();
+                } else if (slideshowContainer.msRequestFullscreen) {
+                    slideshowContainer.msRequestFullscreen();
+                } else if (slideshowContainer.mozRequestFullScreen) {
+                    slideshowContainer.mozRequestFullScreen();
+                } else if (slideshowContainer.webkitRequestFullscreen) {
+                    slideshowContainer.webkitRequestFullscreen(Element.ALLOW_KEYBOARD_INPUT);
+                }
+                isFullscreen = true;
+                fullscreenBtn.innerHTML = '<i class="fas fa-compress"></i>';
+            } else {
+                // Exit fullscreen
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                } else if (document.msExitFullscreen) {
+                    document.msExitFullscreen();
+                } else if (document.mozCancelFullScreen) {
+                    document.mozCancelFullScreen();
+                } else if (document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                }
+                isFullscreen = false;
+                fullscreenBtn.innerHTML = '<i class="fas fa-expand"></i>';
+            }
+        }
+        // Handle fullscreen change events
+        document.addEventListener('fullscreenchange', handleFullscreenChange);
+        document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
+        document.addEventListener('mozfullscreenchange', handleFullscreenChange);
+        document.addEventListener('MSFullscreenChange', handleFullscreenChange);
+        function handleFullscreenChange() {
+            if (!document.fullscreenElement && 
+                !document.mozFullScreenElement && 
+                !document.webkitFullscreenElement && 
+                !document.msFullscreenElement) {
+                isFullscreen = false;
+                fullscreenBtn.innerHTML = '<i class="fas fa-expand"></i>';
+            } else {
+                isFullscreen = true;
+                fullscreenBtn.innerHTML = '<i class="fas fa-compress"></i>';
+            }
+        }
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') {
+                changeSlide(1);
+            } else if (e.key === 'ArrowLeft') {
+                changeSlide(-1);
+            } else if (e.key === 'f' || e.key === 'F') {
+                toggleFullscreen();
+            } else if (e.key === 'Escape') {
+                if (document.fullscreenElement || 
+                    document.mozFullScreenElement || 
+                    document.webkitFullscreenElement || 
+                    document.msFullscreenElement) {
+                    toggleFullscreen();
+                }
+            }
+        });
+        // Initialize slideshow
+        window.addEventListener('load', () => {
+            updateSlideCounter();
+            updateProgressBar();
+            document.querySelector('.prev-btn').disabled = true;
+            
+            // Test all copy buttons on load
+            const copyButtons = document.querySelectorAll('.copy-btn');
+            copyButtons.forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                });
+            });
+        });
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 3: Functions & File Handling</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/raphael/2.3.0/raphael.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/flowchart/1.17.1/flowchart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, sans-serif;
+        }
+        :root {
+            --primary: #3776ab;
+            --primary-dark: #2d5f8f;
+            --secondary: #ffd43b;
+            --accent: #4b8bbe;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --light-gray: #e9ecef;
+            --success: #4ade80;
+            --warning: #ff9500;
+            --card-shadow: 0 10px 30px rgba(55, 118, 171, 0.15);
+            --border-radius: 16px;
+            --transition: all 0.3s ease;
+            --python-gradient: linear-gradient(135deg, #2d5f8f 0%, #3776ab 70%, #ffd43b 100%);
+        }
+        body {
+            background: linear-gradient(135deg, #f0f4f8 0%, #e1ecf4 100%);
+            color: var(--dark);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .slideshow-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+            background: white;
+            height: 85vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .slide {
+            display: none;
+            padding: 50px;
+            flex: 1;
+            overflow-y: auto;
+        }
+        .slide.active {
+            display: block;
+            animation: slideIn 0.5s ease-out;
+        }
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .slide-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 40px;
+            padding-bottom: 25px;
+            border-bottom: 2px solid var(--light-gray);
+        }
+        .slide-number {
+            background: var(--primary);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-right: 20px;
+            flex-shrink: 0;
+        }
+        .slide-title {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin: 0;
+        }
+        .content-section {
+            margin-bottom: 30px;
+        }
+        .content-section h3 {
+            font-size: 1.6rem;
+            margin-bottom: 20px;
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+        }
+        .content-section h3 i {
+            margin-right: 12px;
+            color: var(--primary);
+        }
+        .content-section p {
+            margin-bottom: 15px;
+            color: var(--dark);
+            font-size: 1.15rem;
+            line-height: 1.7;
+        }
+        .code-container {
+            position: relative;
+            margin: 25px 0;
+        }
+        .code-block {
+            background: #1e3a5f;
+            color: #e8f4fd;
+            padding: 25px;
+            border-radius: 14px;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 1.1rem;
+            overflow-x: auto;
+            line-height: 1.6;
+            border-left: 4px solid var(--secondary);
+            margin: 0;
+        }
+        .copy-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 14px;
+            transition: var(--transition);
+            z-index: 10;
+        }
+        .copy-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+        .copy-btn.copied {
+            background: var(--success);
+        }
+        .highlight {
+            background: rgba(255, 212, 59, 0.2);
+            color: var(--primary-dark);
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-weight: 600;
+            font-family: 'Fira Code', monospace;
+            font-size: 1.05rem;
+        }
+        .custom-list {
+            padding-left: 20px;
+            margin: 20px 0;
+            list-style: none;
+        }
+        .custom-list li {
+            position: relative;
+            padding-left: 25px;
+            margin-bottom: 12px;
+            color: var(--dark);
+            font-size: 1.15rem;
+            line-height: 1.6;
+        }
+        .custom-list li:before {
+            content: "•";
+            position: absolute;
+            left: 0;
+            color: var(--primary);
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        .important-notes {
+            background: #f8f9fa;
+            border-left: 4px solid var(--warning);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 25px 0;
+        }
+        .important-notes h4 {
+            color: var(--warning);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            font-size: 1.3rem;
+        }
+        .important-notes h4 i {
+            margin-right: 10px;
+        }
+        .important-notes ul {
+            padding-left: 20px;
+            margin: 10px 0;
+        }
+        .important-notes li {
+            position: relative;
+            padding-left: 25px;
+            margin-bottom: 10px;
+            color: var(--dark);
+            font-size: 1.1rem;
+            line-height: 1.6;
+            list-style: none;
+        }
+        .important-notes li:before {
+            content: "•";
+            position: absolute;
+            left: 0;
+            color: var(--warning);
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 25px 50px;
+            background: var(--light);
+            border-top: 1px solid var(--light-gray);
+        }
+        .nav-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 22px;
+            transition: var(--transition);
+            box-shadow: 0 6px 15px rgba(55, 118, 171, 0.4);
+        }
+        .nav-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-3px);
+        }
+        .nav-btn:disabled {
+            background: var(--light-gray);
+            color: var(--gray);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        .slide-counter {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--gray);
+        }
+        .fullscreen-btn {
+            background: var(--secondary);
+            color: var(--dark);
+            border: none;
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 20px;
+            transition: var(--transition);
+            box-shadow: 0 6px 15px rgba(255, 212, 59, 0.4);
+            margin-left: 15px;
+        }
+        .fullscreen-btn:hover {
+            background: #e6c035;
+            transform: translateY(-3px);
+        }
+        .title-slide {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            height: 100%;
+            padding: 60px;
+            background: linear-gradient(135deg, #2d5f8f 0%, #3776ab 70%, #ffd43b 100%);
+            color: white;
+        }
+        .title-slide h1 {
+            font-size: 3.5rem;
+            margin-bottom: 25px;
+            font-weight: 800;
+            text-shadow: 0 3px 15px rgba(0,0,0,0.3);
+            color: white;
+        }
+        .title-slide .subtitle {
+            font-size: 1.8rem;
+            font-weight: 300;
+            max-width: 900px;
+            line-height: 1.6;
+            opacity: 0.95;
+            color: white;
+        }
+        .progress-container {
+            height: 8px;
+            background: var(--light-gray);
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 10;
+        }
+        .progress-bar {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        /* Flowchart Modal Styles */
+        .flowchart-btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 12px;
+            margin-left: 10px;
+            transition: var(--transition);
+        }
+        .flowchart-btn:hover {
+            background: var(--primary);
+            transform: translateY(-1px);
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 10000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.8);
+        }
+        .modal-content {
+            background-color: white;
+            margin: 2% auto;
+            padding: 30px;
+            border-radius: 15px;
+            width: 95%;
+            max-width: 1200px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            animation: modalSlideIn 0.3s ease-out;
+        }
+        @keyframes modalSlideIn {
+            from { opacity: 0; transform: translateY(-50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            position: absolute;
+            right: 20px;
+            top: 15px;
+        }
+        .close:hover {
+            color: var(--primary);
+        }
+        .flowchart-container {
+            text-align: center;
+            margin: 20px 0;
+            min-height: 400px;
+        }
+        /* Beautify flowchart elements */
+        .flowchart-container svg {
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .flowchart-container rect {
+            rx: 8;
+            ry: 8;
+        }
+        /* Python theme colors for flowchart */
+        .flowchart-container svg rect[class*="start"],
+        .flowchart-container svg rect[class*="end"] {
+            fill: #3776ab !important;
+        }
+        .flowchart-container svg text[class*="start"],
+        .flowchart-container svg text[class*="end"] {
+            fill: white !important;
+            font-weight: bold !important;
+        }
+        .flowchart-container svg rect[class*="operation"] {
+            fill: #ffd43b !important;
+        }
+        .flowchart-container svg text[class*="operation"] {
+            fill: #2d5f8f !important;
+            font-weight: bold !important;
+        }
+        .flowchart-container svg path[class*="condition"],
+        .flowchart-container svg polygon[class*="condition"] {
+            fill: #4b8bbe !important;
+        }
+        .flowchart-container svg text[class*="condition"] {
+            fill: white !important;
+            font-weight: bold !important;
+        }
+    </style>
+</head>
+<body>
+<div class="slideshow-container" id="slideshowContainer">
+    <div class="progress-container">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <!-- Title Slide -->
+    <div class="slide active" data-slide="0">
+        <div class="title-slide">
+            <h1>Week 3: Functions & File Handling</h1>
+            <div class="subtitle">Week Goal: Encourage code reuse and introduce I/O operations</div>
+        </div>
+    </div>
+
+    <!-- Slide 1: Functions Basics -->
+    <div class="slide" data-slide="1">
+        <div class="slide-header">
+            <div class="slide-number">1</div>
+            <h2 class="slide-title">Functions Basics</h2>
+        </div>
+        <div class="content-section">
+            <h3><i class="fas fa-lightbulb"></i> What are Functions?
+                <button class="flowchart-btn" onclick="showFlowchart('function-flowchart')">
+                    <i class="fas fa-project-diagram"></i> View Flowchart
+                </button>
+            </h3>
+            <p>Think of functions like a <strong>recipe or a machine</strong>:</p>
+            <ul class="custom-list">
+                <li><strong>🍳 Recipe:</strong> You give ingredients (inputs) → Follow steps → Get a dish (output)</li>
+                <li><strong>🏭 Machine:</strong> Put raw materials in → Process → Get finished product</li>
+                <li><strong>📱 App:</strong> Tap calculator → Enter numbers → Get result</li>
+            </ul>
+            
+            <div class="important-notes">
+                <h4><i class="fas fa-brain"></i> Why Use Functions?</h4>
+                <ul>
+                    <li><strong>Reusability:</strong> Write once, use many times</li>
+                    <li><strong>Organization:</strong> Break big problems into smaller pieces</li>
+                    <li><strong>Testing:</strong> Easier to test small parts</li>
+                    <li><strong>Maintenance:</strong> Fix bugs in one place</li>
+                </ul>
+            </div>
+            
+            <h3><i class="fas fa-code"></i> Defining and Calling Functions:</h3>
+            <div class="code-container">
+                <pre class="code-block" id="code1"># Define a function
+def greet():
+    print("Hello, World!")
+
+# Call the function
+greet()  # Output: Hello, World!
+
+# Function with parameters
+def greet_person(name):
+    print(f"Hello, {name}!")
+
+# Call with argument
+greet_person("Alice")  # Output: Hello, Alice!
+greet_person("Bob")    # Output: Hello, Bob!</pre>
+                <button class="copy-btn" onclick="copyCode('code1')">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 2: Parameters and Return Values -->
+    <div class="slide" data-slide="2">
+        <div class="slide-header">
+            <div class="slide-number">2</div>
+            <h2 class="slide-title">Parameters & Return Values</h2>
+        </div>
+        <div class="content-section">
+            <h3><i class="fas fa-exchange-alt"></i> Parameters vs Arguments
+                <button class="flowchart-btn" onclick="showFlowchart('params-flowchart')">
+                    <i class="fas fa-project-diagram"></i> View Flowchart
+                </button>
+            </h3>
+            <p>Think of parameters like <strong>placeholders in a form</strong>:</p>
+            <ul class="custom-list">
+                <li><strong>Parameters:</strong> The blanks in the form (when defining)</li>
+                <li><strong>Arguments:</strong> The actual values you fill in (when calling)</li>
+            </ul>
+            
+            <div class="code-container">
+                <pre class="code-block" id="code2"># Multiple parameters
+def add_numbers(x, y):  # x and y are parameters
+    result = x + y
+    return result
+
+# Call with arguments
+sum1 = add_numbers(5, 3)    # 5 and 3 are arguments
+sum2 = add_numbers(10, 20)  # 10 and 20 are arguments
+print(sum1)  # 8
+print(sum2)  # 30</pre>
+                <button class="copy-btn" onclick="copyCode('code2')">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+
+            <h3><i class="fas fa-undo"></i> Return Values:</h3>
+            <div class="code-container">
+                <pre class="code-block" id="code3"># Function that returns a value
+def calculate_area(length, width):
+    area = length * width
+    return area  # Send result back
+
+# Use the returned value
+room_area = calculate_area(10, 12)
+print(f"Room area: {room_area} sq ft")
+
+# Function with multiple returns
+def get_name_info(full_name):
+    parts = full_name.split()
+    first_name = parts[0]
+    last_name = parts[-1]
+    return first_name, last_name  # Return multiple values
+
+# Unpack returned values
+first, last = get_name_info("John Doe")
+print(f"First: {first}, Last: {last}")</pre>
+                <button class="copy-btn" onclick="copyCode('code3')">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 3: Scope -->
+    <div class="slide" data-slide="3">
+        <div class="slide-header">
+            <div class="slide-number">3</div>
+            <h2 class="slide-title">Variable Scope</h2>
+        </div>
+        <div class="content-section">
+            <h3><i class="fas fa-home"></i> Local vs Global Scope
+                <button class="flowchart-btn" onclick="showFlowchart('scope-flowchart')">
+                    <i class="fas fa-project-diagram"></i> View Flowchart
+                </button>
+            </h3>
+            <p>Think of scope like <strong>rooms in a house</strong>:</p>
+            <ul class="custom-list">
+                <li><strong>🏠 Global:</strong> Living room - everyone can access</li>
+                <li><strong>🚪 Local:</strong> Your bedroom - only you can access</li>
+                <li><strong>🔒 Private:</strong> What happens in the room, stays in the room</li>
+            </ul>
+            
+            <div class="code-container">
+                <pre class="code-block" id="code4"># Global variable
+global_var = "I'm global!"
+
+def my_function():
+    # Local variable
+    local_var = "I'm local!"
+    print(global_var)  # Can access global
+    print(local_var)   # Can access local
+
+my_function()
+print(global_var)  # Can access global
+# print(local_var)  # ERROR! Can't access local from outside</pre>
+                <button class="copy-btn" onclick="copyCode('code4')">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+
+            <h3><i class="fas fa-globe"></i> Modifying Global Variables:</h3>
+            <div class="code-container">
+                <pre class="code-block" id="code5"># Global variable
+counter = 0
+
+def increment():
+    global counter  # Tell Python we want to modify global
+    counter += 1
+    print(f"Counter: {counter}")
+
+def increment_local():
+    counter = 10  # This creates a NEW local variable
+    print(f"Local counter: {counter}")
+
+print(f"Initial: {counter}")  # 0
+increment()                   # Counter: 1
+increment()                   # Counter: 2
+increment_local()             # Local counter: 10
+print(f"After functions: {counter}")  # 2 (global unchanged by local)</pre>
+                <button class="copy-btn" onclick="copyCode('code5')">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 4: Default and Keyword Arguments -->
+    <div class="slide" data-slide="4">
+        <div class="slide-header">
+            <div class="slide-number">4</div>
+            <h2 class="slide-title">Default & Keyword Arguments</h2>
+        </div>
+        <div class="content-section">
+            <h3><i class="fas fa-cog"></i> Default Arguments
+                <button class="flowchart-btn" onclick="showFlowchart('default-args-flowchart')">
+                    <i class="fas fa-project-diagram"></i> View Flowchart
+                </button>
+            </h3>
+            <p>Think of default arguments like <strong>pre-filled forms</strong>:</p>
+            <ul class="custom-list">
+                <li><strong>📝 Form:</strong> Country field pre-filled with "USA"</li>
+                <li><strong>⚙️ Settings:</strong> Volume set to 50% by default</li>
+                <li><strong>🍕 Order:</strong> Size defaults to "Medium" if not specified</li>
+            </ul>
+            
+            <div class="code-container">
+                <pre class="code-block" id="code6"># Default parameters
+def greet_user(name, greeting="Hello"):
+    return f"{greeting}, {name}!"
+
+# Use default greeting
+print(greet_user("Alice"))        # Hello, Alice!
+
+# Override default greeting
+print(greet_user("Bob", "Hi"))    # Hi, Bob!
+print(greet_user("Carol", "Hey")) # Hey, Carol!
+
+# Multiple defaults
+def create_profile(name, age=18, city="Unknown"):
+    return f"{name}, {age} years old, from {city}"
+
+print(create_profile("Alice"))                    # Alice, 18 years old, from Unknown
+print(create_profile("Bob", 25))                  # Bob, 25 years old, from Unknown
+print(create_profile("Carol", 30, "New York"))    # Carol, 30 years old, from New York</pre>
+                <button class="copy-btn" onclick="copyCode('code6')">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+
+            <h3><i class="fas fa-tags"></i> Keyword Arguments:</h3>
+            <div class="code-container">
+                <pre class="code-block" id="code7"># Keyword arguments - specify by name
+def book_flight(passenger, destination, departure_date, seat_class="Economy"):
+    return f"{passenger} flying to {destination} on {departure_date} in {seat_class}"
+
+# Positional arguments (order matters)
+flight1 = book_flight("Alice", "Paris", "2024-06-15")
+
+# Keyword arguments (order doesn't matter)
+flight2 = book_flight(
+    destination="Tokyo",
+    passenger="Bob", 
+    seat_class="Business",
+    departure_date="2024-07-20"
+)
+
+# Mix of positional and keyword
+flight3 = book_flight("Carol", destination="London", departure_date="2024-08-10")
+
+print(flight1)
+print(flight2)
+print(flight3)</pre>
+                <button class="copy-btn" onclick="copyCode('code7')">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 5: Error Handling -->
+    <div class="slide" data-slide="5">
+        <div class="slide-header">
+            <div class="slide-number">5</div>
+            <h2 class="slide-title">Error Handling</h2>
+        </div>
+        <div class="content-section">
+            <h3><i class="fas fa-shield-alt"></i> Try-Except Blocks
+                <button class="flowchart-btn" onclick="showFlowchart('error-handling-flowchart')">
+                    <i class="fas fa-project-diagram"></i> View Flowchart
+                </button>
+            </h3>
+            <p>Think of error handling like <strong>safety nets</strong>:</p>
+            <ul class="custom-list">
+                <li><strong>🎪 Trapeze:</strong> Safety net catches if performer falls</li>
+                <li><strong>🏠 Insurance:</strong> Protects you when things go wrong</li>
+                <li><strong>🚗 Airbag:</strong> Activates only during a crash</li>
+            </ul>
+            
+            <div class="code-container">
+                <pre class="code-block" id="code8"># Basic try-except
+def safe_divide(a, b):
+    try:
+        result = a / b
+        return result
+    except ZeroDivisionError:
+        return "Cannot divide by zero!"
+
+print(safe_divide(10, 2))  # 5.0
+print(safe_divide(10, 0))  # Cannot divide by zero!
+
+# Multiple exception types
+def safe_convert(value):
+    try:
+        number = int(value)
+        return number * 2
+    except ValueError:
+        return f"'{value}' is not a valid number"
+    except TypeError:
+        return "Input must be a string or number"
+
+print(safe_convert("5"))      # 10
+print(safe_convert("abc"))    # 'abc' is not a valid number
+print(safe_convert(None))     # Input must be a string or number</pre>
+                <button class="copy-btn" onclick="copyCode('code8')">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+
+            <h3><i class="fas fa-tools"></i> Try-Except-Finally:</h3>
+            <div class="code-container">
+                <pre class="code-block" id="code9"># Complete error handling
+def process_file(filename):
+    try:
+        # Try to open and read file
+        with open(filename, 'r') as file:
+            content = file.read()
+            return f"File content: {content[:50]}..."
+    except FileNotFoundError:
+        return f"File '{filename}' not found"
+    except PermissionError:
+        return f"No permission to read '{filename}'"
+    except Exception as e:
+        return f"Unexpected error: {e}"
+    finally:
+        print("File processing attempt completed")
+
+# Test the function
+result = process_file("example.txt")
+print(result)</pre>
+                <button class="copy-btn" onclick="copyCode('code9')">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 6: File Operations -->
+    <div class="slide" data-slide="6">
+        <div class="slide-header">
+            <div class="slide-number">6</div>
+            <h2 class="slide-title">File Operations</h2>
+        </div>
+        <div class="content-section">
+            <h3><i class="fas fa-file"></i> Reading and Writing Files
+                <button class="flowchart-btn" onclick="showFlowchart('file-operations-flowchart')">
+                    <i class="fas fa-project-diagram"></i> View Flowchart
+                </button>
+            </h3>
+            <p>Think of file operations like <strong>working with documents</strong>:</p>
+            <ul class="custom-list">
+                <li><strong>📖 Reading:</strong> Opening a book to read content</li>
+                <li><strong>✍️ Writing:</strong> Writing in a notebook</li>
+                <li><strong>📝 Appending:</strong> Adding notes to existing document</li>
+            </ul>
+            
+            <div class="code-container">
+                <pre class="code-block" id="code10"># Writing to a file
+def write_to_file(filename, content):
+    try:
+        with open(filename, 'w') as file:
+            file.write(content)
+        print(f"Successfully wrote to {filename}")
+    except Exception as e:
+        print(f"Error writing to file: {e}")
+
+# Reading from a file
+def read_from_file(filename):
+    try:
+        with open(filename, 'r') as file:
+            content = file.read()
+        return content
+    except FileNotFoundError:
+        return f"File {filename} not found"
+    except Exception as e:
+        return f"Error reading file: {e}"
+
+# Example usage
+write_to_file("my_notes.txt", "Hello, this is my first note!")
+content = read_from_file("my_notes.txt")
+print(content)</pre>
+                <button class="copy-btn" onclick="copyCode('code10')">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+
+            <h3><i class="fas fa-plus"></i> Appending to Files:</h3>
+            <div class="code-container">
+                <pre class="code-block" id="code11"># Appending to existing file
+def append_to_file(filename, new_content):
+    try:
+        with open(filename, 'a') as file:  # 'a' for append mode
+            file.write(f"\n{new_content}")
+        print(f"Successfully appended to {filename}")
+    except Exception as e:
+        print(f"Error appending to file: {e}")
+
+# Reading file line by line
+def read_lines(filename):
+    try:
+        with open(filename, 'r') as file:
+            lines = file.readlines()
+        return [line.strip() for line in lines]  # Remove newline characters
+    except Exception as e:
+        return [f"Error: {e}"]
+
+# Example usage
+append_to_file("my_notes.txt", "This is my second note!")
+append_to_file("my_notes.txt", "And this is my third note!")
+
+lines = read_lines("my_notes.txt")
+for i, line in enumerate(lines, 1):
+    print(f"Line {i}: {line}")</pre>
+                <button class="copy-btn" onclick="copyCode('code11')">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 7: Mini-Project - Contact Book -->
+    <div class="slide" data-slide="7">
+        <div class="slide-header">
+            <div class="slide-number">7</div>
+            <h2 class="slide-title">Mini-Project: Contact Book</h2>
+        </div>
+        <div class="content-section">
+            <p>Build a contact management system that saves and loads data from files.</p>
+            
+            <h3><i class="fas fa-address-book"></i> Contact Book Functions:</h3>
+            <div class="code-container">
+                <pre class="code-block" id="code12"># Contact Book - Part 1: Core Functions
+import csv
+
+def load_contacts(filename="contacts.csv"):
+    """Load contacts from CSV file"""
+    contacts = []
+    try:
+        with open(filename, 'r', newline='') as file:
+            reader = csv.reader(file)
+            for row in reader:
+                if len(row) >= 3:  # Ensure we have name, phone, email
+                    contacts.append({
+                        'name': row[0],
+                        'phone': row[1], 
+                        'email': row[2]
+                    })
+    except FileNotFoundError:
+        print(f"No existing {filename} found. Starting with empty contact list.")
+    except Exception as e:
+        print(f"Error loading contacts: {e}")
+    return contacts
+
+def save_contacts(contacts, filename="contacts.csv"):
+    """Save contacts to CSV file"""
+    try:
+        with open(filename, 'w', newline='') as file:
+            writer = csv.writer(file)
+            for contact in contacts:
+                writer.writerow([contact['name'], contact['phone'], contact['email']])
+        print(f"Contacts saved to {filename}")
+    except Exception as e:
+        print(f"Error saving contacts: {e}")
+
+def add_contact(contacts, name, phone, email):
+    """Add a new contact"""
+    new_contact = {
+        'name': name,
+        'phone': phone,
+        'email': email
+    }
+    contacts.append(new_contact)
+    print(f"Added contact: {name}")</pre>
+                <button class="copy-btn" onclick="copyCode('code12')">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+
+            <h3><i class="fas fa-search"></i> Search and Display Functions:</h3>
+            <div class="code-container">
+                <pre class="code-block" id="code13"># Contact Book - Part 2: Search and Display
+def display_contacts(contacts):
+    """Display all contacts"""
+    if not contacts:
+        print("No contacts found.")
+        return
+    
+    print("\n=== CONTACT LIST ===")
+    for i, contact in enumerate(contacts, 1):
+        print(f"{i}. {contact['name']}")
+        print(f"   Phone: {contact['phone']}")
+        print(f"   Email: {contact['email']}")
+        print("-" * 30)
+
+def search_contact(contacts, search_term):
+    """Search for contacts by name"""
+    found_contacts = []
+    search_term = search_term.lower()
+    
+    for contact in contacts:
+        if search_term in contact['name'].lower():
+            found_contacts.append(contact)
+    
+    if found_contacts:
+        print(f"\nFound {len(found_contacts)} contact(s):")
+        display_contacts(found_contacts)
+    else:
+        print(f"No contacts found matching '{search_term}'")
+
+def delete_contact(contacts, name):
+    """Delete a contact by name"""
+    for i, contact in enumerate(contacts):
+        if contact['name'].lower() == name.lower():
+            removed = contacts.pop(i)
+            print(f"Deleted contact: {removed['name']}")
+            return True
+    print(f"Contact '{name}' not found")
+    return False</pre>
+                <button class="copy-btn" onclick="copyCode('code13')">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 8: Complete Contact Book -->
+    <div class="slide" data-slide="8">
+        <div class="slide-header">
+            <div class="slide-number">8</div>
+            <h2 class="slide-title">Complete Contact Book Application</h2>
+        </div>
+        <div class="content-section">
+            <h3><i class="fas fa-play"></i> Main Application:</h3>
+            <div class="code-container">
+                <pre class="code-block" id="code14"># Contact Book - Part 3: Main Application
+def main():
+    """Main contact book application"""
+    contacts = load_contacts()
+    
+    while True:
+        print("\n=== CONTACT BOOK ===")
+        print("1. View all contacts")
+        print("2. Add new contact")
+        print("3. Search contacts")
+        print("4. Delete contact")
+        print("5. Save and exit")
+        
+        choice = input("\nChoose an option (1-5): ").strip()
+        
+        if choice == '1':
+            display_contacts(contacts)
+            
+        elif choice == '2':
+            print("\n--- Add New Contact ---")
+            name = input("Name: ").strip()
+            phone = input("Phone: ").strip()
+            email = input("Email: ").strip()
+            
+            if name and phone and email:
+                add_contact(contacts, name, phone, email)
+            else:
+                print("All fields are required!")
+                
+        elif choice == '3':
+            search_term = input("Enter name to search: ").strip()
+            if search_term:
+                search_contact(contacts, search_term)
+            else:
+                print("Please enter a search term")
+                
+        elif choice == '4':
+            name = input("Enter name to delete: ").strip()
+            if name:
+                delete_contact(contacts, name)
+            else:
+                print("Please enter a name")
+                
+        elif choice == '5':
+            save_contacts(contacts)
+            print("Goodbye!")
+            break
+            
+        else:
+            print("Invalid choice. Please try again.")
+
+# Run the application
+if __name__ == "__main__":
+    main()</pre>
+                <button class="copy-btn" onclick="copyCode('code14')">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+
+            <div class="important-notes">
+                <h4><i class="fas fa-lightbulb"></i> Key Features:</h4>
+                <ul>
+                    <li><strong>Persistent Storage:</strong> Contacts saved to CSV file</li>
+                    <li><strong>Error Handling:</strong> Graceful handling of file errors</li>
+                    <li><strong>Search Functionality:</strong> Find contacts by name</li>
+                    <li><strong>CRUD Operations:</strong> Create, Read, Update, Delete contacts</li>
+                    <li><strong>User-Friendly Interface:</strong> Clear menu system</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="navigation">
+        <button class="nav-btn prev-btn" onclick="changeSlide(-1)" aria-label="Previous slide">
+            <i class="fas fa-chevron-left"></i>
+        </button>
+        <div class="slide-counter">
+            <span id="currentSlide">1</span> / <span id="totalSlides">8</span>
+        </div>
+        <div style="display: flex; align-items: center;">
+            <button class="nav-btn next-btn" onclick="changeSlide(1)" aria-label="Next slide">
+                <i class="fas fa-chevron-right"></i>
+            </button>
+            <button class="fullscreen-btn" onclick="toggleFullscreen()" aria-label="Toggle fullscreen" id="fullscreenBtn">
+                <i class="fas fa-expand"></i>
+            </button>
+        </div>
+    </div>
+    
+    <!-- Flowchart Modals -->
+    <div id="function-flowchart" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeFlowchart('function-flowchart')">&times;</span>
+            <h2>Function Definition and Call Flowchart</h2>
+            <div id="function-chart" class="flowchart-container"></div>
+        </div>
+    </div>
+    
+    <div id="params-flowchart" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeFlowchart('params-flowchart')">&times;</span>
+            <h2>Parameters and Arguments Flowchart</h2>
+            <div id="params-chart" class="flowchart-container"></div>
+        </div>
+    </div>
+    
+    <div id="scope-flowchart" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeFlowchart('scope-flowchart')">&times;</span>
+            <h2>Variable Scope Flowchart</h2>
+            <div id="scope-chart" class="flowchart-container"></div>
+        </div>
+    </div>
+    
+    <div id="default-args-flowchart" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeFlowchart('default-args-flowchart')">&times;</span>
+            <h2>Default Arguments Flowchart</h2>
+            <div id="default-args-chart" class="flowchart-container"></div>
+        </div>
+    </div>
+    
+    <div id="error-handling-flowchart" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeFlowchart('error-handling-flowchart')">&times;</span>
+            <h2>Error Handling Flowchart</h2>
+            <div id="error-handling-chart" class="flowchart-container"></div>
+        </div>
+    </div>
+    
+    <div id="file-operations-flowchart" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeFlowchart('file-operations-flowchart')">&times;</span>
+            <h2>File Operations Flowchart</h2>
+            <div id="file-operations-chart" class="flowchart-container"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentSlide = 0;
+    const totalSlides = 8;
+    const slideshowContainer = document.getElementById('slideshowContainer');
+    const fullscreenBtn = document.getElementById('fullscreenBtn');
+    let isFullscreen = false;
+
+    function updateSlideCounter() {
+        document.getElementById('currentSlide').textContent = currentSlide === 0 ? 1 : currentSlide;
+        document.getElementById('totalSlides').textContent = totalSlides;
+    }
+
+    function updateProgressBar() {
+        const progressBar = document.getElementById('progressBar');
+        const progress = currentSlide === 0 ? 0 : (currentSlide / totalSlides) * 100;
+        progressBar.style.width = `${progress}%`;
+    }
+
+    function goToSlide(slideIndex) {
+        document.querySelectorAll('.slide').forEach(slide => {
+            slide.classList.remove('active');
+        });
+        currentSlide = slideIndex;
+        document.querySelector(`.slide[data-slide="${currentSlide}"]`).classList.add('active');
+        updateSlideCounter();
+        updateProgressBar();
+        document.querySelector('.prev-btn').disabled = currentSlide === 0;
+        document.querySelector('.next-btn').disabled = currentSlide === totalSlides;
+    }
+
+    function changeSlide(direction) {
+        let newSlide = currentSlide + direction;
+        if (newSlide < 0) newSlide = 0;
+        if (newSlide > totalSlides) newSlide = totalSlides;
+        goToSlide(newSlide);
+    }
+
+    function copyCode(codeId) {
+        const codeElement = document.getElementById(codeId);
+        if (!codeElement) return;
+        
+        const textToCopy = codeElement.textContent;
+        const copyBtn = codeElement.parentElement.querySelector('.copy-btn');
+        
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                showCopySuccess(copyBtn);
+            }).catch(() => {
+                fallbackCopy(textToCopy, copyBtn);
+            });
+        } else {
+            fallbackCopy(textToCopy, copyBtn);
+        }
+    }
+    
+    function fallbackCopy(text, copyBtn) {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.focus();
+        textarea.select();
+        
+        try {
+            document.execCommand('copy');
+            showCopySuccess(copyBtn);
+        } catch (err) {
+            console.error('Copy failed:', err);
+        }
+        
+        document.body.removeChild(textarea);
+    }
+    
+    function showCopySuccess(copyBtn) {
+        if (!copyBtn) return;
+        copyBtn.innerHTML = '<i class="fas fa-check"></i>';
+        copyBtn.classList.add('copied');
+        
+        setTimeout(() => {
+            copyBtn.innerHTML = '<i class="fas fa-copy"></i>';
+            copyBtn.classList.remove('copied');
+        }, 2000);
+    }
+
+    function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+            if (slideshowContainer.requestFullscreen) {
+                slideshowContainer.requestFullscreen();
+            }
+            isFullscreen = true;
+            fullscreenBtn.innerHTML = '<i class="fas fa-compress"></i>';
+        } else {
+            if (document.exitFullscreen) {
+                document.exitFullscreen();
+            }
+            isFullscreen = false;
+            fullscreenBtn.innerHTML = '<i class="fas fa-expand"></i>';
+        }
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') changeSlide(1);
+        else if (e.key === 'ArrowLeft') changeSlide(-1);
+        else if (e.key === 'f' || e.key === 'F') toggleFullscreen();
+    });
+
+    // Flowchart functions
+    function showFlowchart(modalId) {
+        document.getElementById(modalId).style.display = 'block';
+        
+        if (modalId === 'function-flowchart') {
+            const container = document.getElementById('function-chart');
+            container.innerHTML = '';
+            
+            const functionCode = `st=>start: START
+            define=>operation: def greet(name)
+            call=>operation: greet("Alice")
+            execute=>operation: Execute function body
+            output=>operation: Print "Hello, Alice!"
+            e=>end: END
+            
+            st->define->call->execute->output->e`;
+            
+            const chart = flowchart.parse(functionCode);
+            chart.drawSVG('function-chart');
+        }
+        
+        if (modalId === 'params-flowchart') {
+            const container = document.getElementById('params-chart');
+            container.innerHTML = '';
+            
+            const paramsCode = `st=>start: START
+            define=>operation: def add(x, y)
+            call=>operation: result = add(5, 3)
+            assign=>operation: x = 5, y = 3
+            calculate=>operation: return x + y
+            store=>operation: result = 8
+            e=>end: END
+            
+            st->define->call->assign->calculate->store->e`;
+            
+            const chart = flowchart.parse(paramsCode);
+            chart.drawSVG('params-chart');
+        }
+        
+        if (modalId === 'scope-flowchart') {
+            const container = document.getElementById('scope-chart');
+            container.innerHTML = '';
+            
+            const scopeCode = `st=>start: START
+            global=>operation: global_var = "Global"
+            function=>operation: def my_function()
+            local=>operation: local_var = "Local"
+            access=>operation: Can access both global and local
+            outside=>operation: Outside function
+            globalAccess=>operation: Can access global_var
+            localError=>operation: Cannot access local_var
+            e=>end: END
+            
+            st->global->function->local->access->outside->globalAccess->localError->e`;
+            
+            const chart = flowchart.parse(scopeCode);
+            chart.drawSVG('scope-chart');
+        }
+        
+        if (modalId === 'default-args-flowchart') {
+            const container = document.getElementById('default-args-chart');
+            container.innerHTML = '';
+            
+            const defaultCode = `st=>start: START
+            define=>operation: def greet(name, msg="Hello")
+            call1=>operation: greet("Alice")
+            use_default=>operation: msg = "Hello" (default)
+            call2=>operation: greet("Bob", "Hi")
+            use_custom=>operation: msg = "Hi" (custom)
+            output1=>operation: "Hello, Alice!"
+            output2=>operation: "Hi, Bob!"
+            e=>end: END
+            
+            st->define->call1->use_default->output1->call2->use_custom->output2->e`;
+            
+            const chart = flowchart.parse(defaultCode);
+            chart.drawSVG('default-args-chart');
+        }
+        
+        if (modalId === 'error-handling-flowchart') {
+            const container = document.getElementById('error-handling-chart');
+            container.innerHTML = '';
+            
+            const errorCode = `st=>start: START
+            try_block=>operation: try: risky_operation()
+            check=>condition: Error occurred?
+            except_block=>operation: except: handle_error()
+            success=>operation: Continue normally
+            finally_block=>operation: finally: cleanup()
+            e=>end: END
+            
+            st->try_block->check
+            check(yes)->except_block->finally_block->e
+            check(no)->success->finally_block->e`;
+            
+            const chart = flowchart.parse(errorCode);
+            chart.drawSVG('error-handling-chart');
+        }
+        
+        if (modalId === 'file-operations-flowchart') {
+            const container = document.getElementById('file-operations-chart');
+            container.innerHTML = '';
+            
+            const fileCode = `st=>start: START
+            open_file=>operation: with open(filename, mode)
+            check_mode=>condition: Read or Write?
+            read_op=>operation: content = file.read()
+            write_op=>operation: file.write(content)
+            auto_close=>operation: File automatically closed
+            e=>end: END
+            
+            st->open_file->check_mode
+            check_mode(read)->read_op->auto_close->e
+            check_mode(write)->write_op->auto_close->e`;
+            
+            const chart = flowchart.parse(fileCode);
+            chart.drawSVG('file-operations-chart');
+        }
+    }
+    
+    function closeFlowchart(modalId) {
+        document.getElementById(modalId).style.display = 'none';
+    }
+    
+    // Close modal when clicking outside
+    window.onclick = function(event) {
+        if (event.target.classList.contains('modal')) {
+            event.target.style.display = 'none';
+        }
+    }
+
+    window.addEventListener('load', () => {
+        updateSlideCounter();
+        updateProgressBar();
+        document.querySelector('.prev-btn').disabled = true;
+    });
+</script>
+</body>
+</html>

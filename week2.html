@@ -1,0 +1,1523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 2: Control Flow & Data Structures</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/raphael/2.3.0/raphael.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/flowchart/1.17.1/flowchart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, sans-serif;
+        }
+        :root {
+            --primary: #3776ab;
+            --primary-dark: #2d5f8f;
+            --secondary: #ffd43b;
+            --accent: #4b8bbe;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --light-gray: #e9ecef;
+            --success: #4ade80;
+            --warning: #ff9500;
+            --card-shadow: 0 10px 30px rgba(55, 118, 171, 0.15);
+            --border-radius: 16px;
+            --transition: all 0.3s ease;
+            --python-gradient: linear-gradient(135deg, #2d5f8f 0%, #3776ab 70%, #ffd43b 100%);
+        }
+        body {
+            background: linear-gradient(135deg, #f0f4f8 0%, #e1ecf4 100%);
+            color: var(--dark);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .slideshow-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+            background: white;
+            height: 85vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .slide {
+            display: none;
+            padding: 50px;
+            flex: 1;
+            overflow-y: auto;
+        }
+        .slide.active {
+            display: block;
+            animation: slideIn 0.5s ease-out;
+        }
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .slide-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 40px;
+            padding-bottom: 25px;
+            border-bottom: 2px solid var(--light-gray);
+        }
+        .slide-number {
+            background: var(--primary);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-right: 20px;
+            flex-shrink: 0;
+        }
+        .slide-title {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin: 0;
+        }
+        .content-section {
+            margin-bottom: 30px;
+        }
+        .content-section h3 {
+            font-size: 1.6rem;
+            margin-bottom: 20px;
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+        }
+        .content-section h3 i {
+            margin-right: 12px;
+            color: var(--primary);
+        }
+        .content-section p {
+            margin-bottom: 15px;
+            color: var(--dark);
+            font-size: 1.15rem;
+            line-height: 1.7;
+        }
+        .code-container {
+            position: relative;
+            margin: 25px 0;
+        }
+        .code-block {
+            background: #1e3a5f;
+            color: #e8f4fd;
+            padding: 25px;
+            border-radius: 14px;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 1.1rem;
+            overflow-x: auto;
+            line-height: 1.6;
+            border-left: 4px solid var(--secondary);
+            margin: 0;
+        }
+        .copy-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 14px;
+            transition: var(--transition);
+            z-index: 10;
+        }
+        .copy-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+        .copy-btn.copied {
+            background: var(--success);
+        }
+        .highlight {
+            background: rgba(255, 212, 59, 0.2);
+            color: var(--primary-dark);
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-weight: 600;
+            font-family: 'Fira Code', monospace;
+            font-size: 1.05rem;
+        }
+        .custom-list {
+            padding-left: 20px;
+            margin: 20px 0;
+            list-style: none;
+        }
+        .custom-list li {
+            position: relative;
+            padding-left: 25px;
+            margin-bottom: 12px;
+            color: var(--dark);
+            font-size: 1.15rem;
+            line-height: 1.6;
+        }
+        .custom-list li:before {
+            content: "•";
+            position: absolute;
+            left: 0;
+            color: var(--primary);
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        .important-notes {
+            background: #f8f9fa;
+            border-left: 4px solid var(--warning);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 25px 0;
+        }
+        .important-notes h4 {
+            color: var(--warning);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            font-size: 1.3rem;
+        }
+        .important-notes h4 i {
+            margin-right: 10px;
+        }
+        .important-notes ul {
+            padding-left: 20px;
+            margin: 10px 0;
+        }
+        .important-notes li {
+            position: relative;
+            padding-left: 25px;
+            margin-bottom: 10px;
+            color: var(--dark);
+            font-size: 1.1rem;
+            line-height: 1.6;
+            list-style: none;
+        }
+        .important-notes li:before {
+            content: "•";
+            position: absolute;
+            left: 0;
+            color: var(--warning);
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 25px 50px;
+            background: var(--light);
+            border-top: 1px solid var(--light-gray);
+        }
+        .nav-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 22px;
+            transition: var(--transition);
+            box-shadow: 0 6px 15px rgba(55, 118, 171, 0.4);
+        }
+        .nav-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-3px);
+        }
+        .nav-btn:disabled {
+            background: var(--light-gray);
+            color: var(--gray);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        .slide-counter {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--gray);
+        }
+        .fullscreen-btn {
+            background: var(--secondary);
+            color: var(--dark);
+            border: none;
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 20px;
+            transition: var(--transition);
+            box-shadow: 0 6px 15px rgba(255, 212, 59, 0.4);
+            margin-left: 15px;
+        }
+        .fullscreen-btn:hover {
+            background: #e6c035;
+            transform: translateY(-3px);
+        }
+        .title-slide {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            height: 100%;
+            padding: 60px;
+            background: linear-gradient(135deg, #2d5f8f 0%, #3776ab 70%, #ffd43b 100%);
+           
+            color: white;
+        }
+        .title-slide h1 {
+            font-size: 3.5rem;
+            margin-bottom: 25px;
+            font-weight: 800;
+            text-shadow: 0 3px 15px rgba(0,0,0,0.3);
+            color: white;
+        }
+        .title-slide .subtitle {
+            font-size: 1.8rem;
+            font-weight: 300;
+            max-width: 900px;
+            line-height: 1.6;
+            opacity: 0.95;
+            color: white;
+        }
+        .progress-container {
+            height: 8px;
+            background: var(--light-gray);
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 10;
+        }
+        .progress-bar {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        /* Flowchart Modal Styles */
+        .flowchart-btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 12px;
+            margin-left: 10px;
+            transition: var(--transition);
+        }
+        .flowchart-btn:hover {
+            background: var(--primary);
+            transform: translateY(-1px);
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 10000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.8);
+        }
+        .modal-content {
+            background-color: white;
+            margin: 4% auto;
+            padding: 30px;
+            border-radius: 15px;
+            width: 85%;
+            max-width: 1000px;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+            animation: modalSlideIn 0.3s ease-out;
+        }
+        @keyframes modalSlideIn {
+            from { opacity: 0; transform: translateY(-50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            position: absolute;
+            right: 20px;
+            top: 15px;
+        }
+        .close:hover {
+            color: var(--primary);
+        }
+        .flowchart-container {
+            text-align: center;
+            margin: 20px 0;
+            min-height: 400px;
+        }
+        /* Beautify flowchart elements */
+        .flowchart-container svg {
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .flowchart-container rect {
+            rx: 8;
+            ry: 8;
+        }
+        /* Python theme colors for flowchart */
+        .flowchart-container svg rect[class*="start"],
+        .flowchart-container svg rect[class*="end"] {
+            fill: #3776ab !important;
+        }
+        .flowchart-container svg text[class*="start"],
+        .flowchart-container svg text[class*="end"] {
+            fill: white !important;
+            font-weight: bold !important;
+        }
+        .flowchart-container svg rect[class*="operation"] {
+            fill: #ffd43b !important;
+        }
+        .flowchart-container svg text[class*="operation"] {
+            fill: #2d5f8f !important;
+            font-weight: bold !important;
+        }
+        .flowchart-container svg path[class*="condition"],
+        .flowchart-container svg polygon[class*="condition"] {
+            fill: #4b8bbe !important;
+        }
+        .flowchart-container svg text[class*="condition"] {
+            fill: white !important;
+            font-weight: bold !important;
+        }
+    </style>
+</head>
+<body>
+<div class="slideshow-container" id="slideshowContainer">
+    <div class="progress-container">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <!-- Title Slide -->
+    <div class="slide active" data-slide="0">
+        <div class="title-slide">
+            <h1>Week 2: Control Flow & Data Structures</h1>
+            <div class="subtitle">Week Goal: Master conditional logic, loops, and Python data structures to build interactive programs</div>
+        </div>
+    </div>
+
+    <!-- Slide 1: Conditional Statements -->
+    <div class="slide" data-slide="1">
+        <div class="slide-header">
+            <div class="slide-number">1</div>
+            <h2 class="slide-title">Conditional Statements</h2>
+        </div>
+        <div class="content-section">
+            <h3><i class="fas fa-lightbulb"></i> What are Conditional Statements?</h3>
+            <p>Think of conditional statements like a <strong>traffic light system</strong>:</p>
+            <ul class="custom-list">
+                <li><strong>🔴 Red Light:</strong> If light is red → STOP</li>
+                <li><strong>🟡 Yellow Light:</strong> Else if light is yellow → SLOW DOWN</li>
+                <li><strong>🟢 Green Light:</strong> Else → GO</li>
+            </ul>
+            <p>In programming, we make decisions based on conditions. Just like you decide what to wear based on the weather!</p>
+            
+            <div class="important-notes">
+                <h4><i class="fas fa-brain"></i> Real-Life Example:</h4>
+                <ul>
+                    <li>If it's raining → Take an umbrella</li>
+                    <li>Else if it's sunny → Wear sunglasses</li>
+                    <li>Else → Just go outside normally</li>
+                </ul>
+            </div>
+            
+            <h3><i class="fas fa-code-branch"></i> Now Let's Code It:
+                <button class="flowchart-btn" onclick="showFlowchart('conditional-flowchart')">
+                    <i class="fas fa-project-diagram"></i> View Flowchart
+                </button>
+            </h3>
+            <div class="code-container">
+                <pre class="code-block" id="code1"># Simple if statement
+age = 18
+if age >= 18:
+    print("You are an adult")
+
+# If-else statement
+temperature = 25
+if temperature > 30:
+    print("It's hot outside")
+else:
+    print("It's not too hot")</pre>
+                <button class="copy-btn" onclick="copyCode('code1')">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+            <h3><i class="fas fa-sitemap"></i> If-Elif-Else Chain:
+                <button class="flowchart-btn" onclick="showFlowchart('grading-flowchart')">
+                    <i class="fas fa-project-diagram"></i> View Flowchart
+                </button>
+            </h3>
+            <div class="code-container">
+                <pre class="code-block" id="code2"># Multiple conditions
+score = 85
+
+if score >= 90:
+    grade = "A"
+elif score >= 80:
+    grade = "B"
+elif score >= 70:
+    grade = "C"
+elif score >= 60:
+    grade = "D"
+else:
+    grade = "F"
+
+print(f"Your grade is: {grade}")</pre>
+                <button class="copy-btn" onclick="copyCode('code2')">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 2: Logical Operators -->
+    <div class="slide" data-slide="2">
+        <div class="slide-header">
+            <div class="slide-number">2</div>
+            <h2 class="slide-title">Logical & Comparison Operators</h2>
+        </div>
+        <div class="content-section">
+            <h3><i class="fas fa-link"></i> What are Logical Operators?
+                <button class="flowchart-btn" onclick="showFlowchart('logical-flowchart')">
+                    <i class="fas fa-project-diagram"></i> View Flowchart
+                </button>
+            </h3>
+            <p>Think of logical operators like <strong>making decisions with multiple conditions</strong>:</p>
+            
+            <ul class="custom-list">
+                <li><strong>AND (and):</strong> Like saying "I'll go to the beach if it's sunny AND warm"</li>
+                <li><strong>OR (or):</strong> Like saying "I'll eat pizza OR pasta for dinner"</li>
+                <li><strong>NOT (not):</strong> Like saying "I'll go out if it's NOT raining"</li>
+            </ul>
+            
+            <div class="important-notes">
+                <h4><i class="fas fa-users"></i> Real-Life Analogy:</h4>
+                <ul>
+                    <li><strong>Restaurant Decision:</strong> "I'll eat here if the food is good AND the price is reasonable"</li>
+                    <li><strong>Movie Choice:</strong> "I'll watch this if it's comedy OR action"</li>
+                    <li><strong>Going Out:</strong> "I'll go if it's NOT too late"</li>
+                </ul>
+            </div>
+            
+            <h3><i class="fas fa-code"></i> Let's See How It Works:</h3>
+            <div class="code-container">
+                <pre class="code-block" id="code3"># and, or, not operators
+age = 25
+has_license = True
+
+# AND operator
+if age >= 18 and has_license:
+    print("Can drive")
+
+# OR operator
+day = "Saturday"
+if day == "Saturday" or day == "Sunday":
+    print("It's weekend!")
+
+# NOT operator
+is_raining = False
+if not is_raining:
+    print("Go for a walk")</pre>
+                <button class="copy-btn" onclick="copyCode('code3')">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+            <h3><i class="fas fa-balance-scale"></i> What are Comparison Operators?</h3>
+            <p>Think of comparison operators like <strong>judging a competition</strong> or <strong>comparing heights</strong>:</p>
+            
+            <ul class="custom-list">
+                <li><strong>== (Equal):</strong> "Are these two people the same height?"</li>
+                <li><strong>!= (Not Equal):</strong> "Are these two scores different?"</li>
+                <li><strong>> (Greater):</strong> "Is Alice taller than Bob?"</li>
+                <li><strong>< (Less):</strong> "Is this price cheaper than that one?"</li>
+                <li><strong>>= (Greater/Equal):</strong> "Is your score at least 80?"</li>
+                <li><strong><= (Less/Equal):</strong> "Is the temperature 30 degrees or below?"</li>
+            </ul>
+            
+            <div class="important-notes">
+                <h4><i class="fas fa-trophy"></i> Sports Analogy:</h4>
+                <ul>
+                    <li><strong>Team A: 85 points, Team B: 92 points</strong></li>
+                    <li>85 == 92? → False (not equal)</li>
+                    <li>85 < 92? → True (Team A scored less)</li>
+                    <li>92 > 85? → True (Team B scored more)</li>
+                </ul>
+            </div>
+            
+            <h3><i class="fas fa-laptop-code"></i> Let's Compare in Code:</h3>
+            <div class="code-container">
+                <pre class="code-block" id="code4"># Comparison operators
+x = 10
+y = 20
+
+print(x == y)    # Equal: False
+print(x != y)    # Not equal: True
+print(x < y)     # Less than: True
+print(x > y)     # Greater than: False
+print(x <= 10)   # Less or equal: True
+print(y >= 20)   # Greater or equal: True
+
+# String comparisons
+name = "Alice"
+print(name == "Alice")  # True
+print("apple" < "banana")  # True (alphabetical order)</pre>
+                <button class="copy-btn" onclick="copyCode('code4')">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 3: While Loops -->
+    <div class="slide" data-slide="3">
+        <div class="slide-header">
+            <div class="slide-number">3</div>
+            <h2 class="slide-title">While Loops</h2>
+        </div>
+        <div class="content-section">
+            <h3><i class="fas fa-info-circle"></i> What is a While Loop?
+                <button class="flowchart-btn" onclick="showFlowchart('while-flowchart')">
+                    <i class="fas fa-project-diagram"></i> View Flowchart
+                </button>
+            </h3>
+            <p>Think of a while loop like <strong>washing dishes</strong>:</p>
+            
+            <ul class="custom-list">
+                <li>🍽️ <strong>While there are dirty dishes</strong> → Keep washing</li>
+                <li>🧽 <strong>Keep repeating</strong> → Wash one dish, check if more exist</li>
+                <li>✅ <strong>When no more dishes</strong> → Stop washing</li>
+            </ul>
+            
+            <div class="important-notes">
+                <h4><i class="fas fa-repeat"></i> More Real-Life Examples:</h4>
+                <ul>
+                    <li><strong>Studying:</strong> While you don't understand → Keep reading</li>
+                    <li><strong>Gaming:</strong> While you have lives left → Keep playing</li>
+                    <li><strong>Waiting:</strong> While the bus hasn't arrived → Keep waiting</li>
+                </ul>
+            </div>
+            
+            <p><strong>Key Point:</strong> The loop continues as long as the condition is true!</p>
+            
+            <h3><i class="fas fa-code"></i> Let's Code a While Loop:</h3>
+            <div class="code-container">
+                <pre class="code-block" id="code5"># Simple while loop
+count = 1
+while count <= 5:
+    print(f"Count: {count}")
+    count += 1
+
+# User input loop
+password = ""
+while password != "secret":
+    password = input("Enter password: ")
+    if password != "secret":
+        print("Wrong password, try again!")
+print("Access granted!")</pre>
+                <button class="copy-btn" onclick="copyCode('code5')">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+            <h3><i class="fas fa-stop-circle"></i> Loop Control:</h3>
+            <div class="code-container">
+                <pre class="code-block" id="code6"># Break and continue
+number = 1
+while True:  # Infinite loop
+    if number > 10:
+        break  # Exit the loop
+    if number % 2 == 0:
+        number += 1
+        continue  # Skip to next iteration
+    print(f"Odd number: {number}")
+    number += 1</pre>
+                <button class="copy-btn" onclick="copyCode('code6')">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 4: For Loops -->
+    <div class="slide" data-slide="4">
+        <div class="slide-header">
+            <div class="slide-number">4</div>
+            <h2 class="slide-title">For Loops & Range</h2>
+        </div>
+        <div class="content-section">
+            <h3><i class="fas fa-info-circle"></i> What is a For Loop?
+                <button class="flowchart-btn" onclick="showFlowchart('for-flowchart')">
+                    <i class="fas fa-project-diagram"></i> View Flowchart
+                </button>
+            </h3>
+            <p>Think of a for loop like <strong>going through your playlist</strong>:</p>
+            
+            <ul class="custom-list">
+                <li>🎵 <strong>For each song in playlist</strong> → Play the song</li>
+                <li>⏭️ <strong>Automatically move to next</strong> → No need to manually check</li>
+                <li>🔚 <strong>When playlist ends</strong> → Stop automatically</li>
+            </ul>
+            
+            <div class="important-notes">
+                <h4><i class="fas fa-list-ol"></i> For Loop vs While Loop:</h4>
+                <ul>
+                    <li><strong>For Loop:</strong> "Do this for each item" (like reading each page of a book)</li>
+                    <li><strong>While Loop:</strong> "Keep doing this until..." (like waiting for a friend)</li>
+                    <li><strong>Range:</strong> Like saying "count from 1 to 10"</li>
+                </ul>
+            </div>
+            
+            <p><strong>Perfect for:</strong> When you know how many times to repeat or have a list to go through!</p>
+            
+            <h3><i class="fas fa-repeat"></i> Let's See For Loops in Action:</h3>
+            <div class="code-container">
+                <pre class="code-block" id="code7"># Basic for loop with range
+for i in range(5):
+    print(f"Number: {i}")  # 0, 1, 2, 3, 4
+
+# Range with start and stop
+for i in range(1, 6):
+    print(f"Count: {i}")  # 1, 2, 3, 4, 5
+
+# Range with step
+for i in range(0, 10, 2):
+    print(f"Even: {i}")  # 0, 2, 4, 6, 8</pre>
+                <button class="copy-btn" onclick="copyCode('code7')">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+            <h3><i class="fas fa-list"></i> Iterating Over Strings:</h3>
+            <div class="code-container">
+                <pre class="code-block" id="code8"># Loop through string characters
+name = "Python"
+for letter in name:
+    print(f"Letter: {letter}")
+
+# Enumerate for index and value
+word = "Hello"
+for index, char in enumerate(word):
+    print(f"Index {index}: {char}")</pre>
+                <button class="copy-btn" onclick="copyCode('code8')">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 5: Lists -->
+    <div class="slide" data-slide="5">
+        <div class="slide-header">
+            <div class="slide-number">5</div>
+            <h2 class="slide-title">Lists</h2>
+        </div>
+        <div class="content-section">
+            <h3><i class="fas fa-info-circle"></i> What is a List?
+                <button class="flowchart-btn" onclick="showFlowchart('list-flowchart')">
+                    <i class="fas fa-project-diagram"></i> View Flowchart
+                </button>
+            </h3>
+            <p>Think of a list like your <strong>shopping list</strong> or <strong>playlist</strong>:</p>
+            
+            <ul class="custom-list">
+                <li>📝 <strong>Ordered:</strong> Items have a specific position (1st, 2nd, 3rd...)</li>
+                <li>✏️ <strong>Changeable:</strong> You can add, remove, or modify items</li>
+                <li>🔢 <strong>Indexed:</strong> Each item has a number (starting from 0)</li>
+                <li>🎯 <strong>Accessible:</strong> You can grab any item by its position</li>
+            </ul>
+            
+            <div class="important-notes">
+                <h4><i class="fas fa-shopping-cart"></i> Real-Life Example:</h4>
+                <ul>
+                    <li><strong>Shopping List:</strong> ["Milk", "Bread", "Eggs", "Apples"]</li>
+                    <li><strong>Position 0:</strong> "Milk" (first item)</li>
+                    <li><strong>Position -1:</strong> "Apples" (last item)</li>
+                    <li><strong>Can modify:</strong> Add "Cheese", remove "Bread"</li>
+                </ul>
+            </div>
+            
+            <h3><i class="fas fa-plus"></i> Let's Create and Use Lists:</h3>
+            <div class="code-container">
+                <pre class="code-block" id="code9"># Creating lists
+fruits = ["apple", "banana", "orange"]
+numbers = [1, 2, 3, 4, 5]
+mixed = ["hello", 42, True, 3.14]
+
+# Accessing elements (indexing)
+print(fruits[0])    # apple (first item)
+print(fruits[-1])   # orange (last item)
+
+# Slicing
+print(numbers[1:4])  # [2, 3, 4]
+print(fruits[:2])    # ['apple', 'banana']
+print(numbers[2:])   # [3, 4, 5]</pre>
+                <button class="copy-btn" onclick="copyCode('code9')">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+            <h3><i class="fas fa-tools"></i> List Methods:</h3>
+            <div class="code-container">
+                <pre class="code-block" id="code10"># List methods
+shopping = ["milk", "bread"]
+
+# Adding items
+shopping.append("eggs")        # Add to end
+shopping.insert(1, "butter")   # Insert at index 1
+
+# Removing items
+shopping.remove("bread")       # Remove by value
+last_item = shopping.pop()     # Remove and return last item
+
+# Other useful methods
+print(len(shopping))           # Length of list
+print("milk" in shopping)      # Check if item exists
+shopping.sort()                # Sort the list
+shopping.reverse()             # Reverse the list</pre>
+                <button class="copy-btn" onclick="copyCode('code10')">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 6: Tuples -->
+    <div class="slide" data-slide="6">
+        <div class="slide-header">
+            <div class="slide-number">6</div>
+            <h2 class="slide-title">Tuples</h2>
+        </div>
+        <div class="content-section">
+            <h3><i class="fas fa-info-circle"></i> What is a Tuple?
+                <button class="flowchart-btn" onclick="showFlowchart('tuple-flowchart')">
+                    <i class="fas fa-project-diagram"></i> View Flowchart
+                </button>
+            </h3>
+            <p>Think of a tuple like <strong>your birth certificate</strong> or <strong>GPS coordinates</strong>:</p>
+            
+            <ul class="custom-list">
+                <li>🔒 <strong>Unchangeable:</strong> Once created, you can't modify it</li>
+                <li>📍 <strong>Fixed Data:</strong> Like coordinates (latitude, longitude)</li>
+                <li>👥 <strong>Related Items:</strong> Things that belong together</li>
+                <li>⚡ <strong>Faster:</strong> More efficient than lists for fixed data</li>
+            </ul>
+            
+            <div class="important-notes">
+                <h4><i class="fas fa-map-marker"></i> Perfect Examples:</h4>
+                <ul>
+                    <li><strong>Coordinates:</strong> (40.7128, -74.0060) - NYC location</li>
+                    <li><strong>RGB Colors:</strong> (255, 0, 0) - Red color</li>
+                    <li><strong>Date:</strong> (2024, 12, 25) - Christmas</li>
+                    <li><strong>Name & Age:</strong> ("Alice", 25) - Person info</li>
+                </ul>
+            </div>
+            
+            <p><strong>Remember:</strong> Use tuples when data shouldn't change, lists when it might!</p>
+            
+            <h3><i class="fas fa-lock"></i> Let's Work with Tuples:</h3>
+            <div class="code-container">
+                <pre class="code-block" id="code11"># Creating tuples
+coordinates = (10, 20)
+colors = ("red", "green", "blue")
+single_item = (42,)  # Note the comma for single item
+
+# Accessing tuple elements
+print(coordinates[0])  # 10
+print(colors[-1])      # blue
+
+# Tuple unpacking
+x, y = coordinates
+print(f"X: {x}, Y: {y}")
+
+# Multiple assignment
+name, age, city = ("Alice", 25, "New York")</pre>
+                <button class="copy-btn" onclick="copyCode('code11')">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+            <h3><i class="fas fa-exchange-alt"></i> Lists vs Tuples:</h3>
+            <ul class="custom-list">
+                <li><strong>Lists:</strong> Mutable (can change), use square brackets []</li>
+                <li><strong>Tuples:</strong> Immutable (cannot change), use parentheses ()</li>
+                <li><strong>Lists:</strong> Good for collections that change</li>
+                <li><strong>Tuples:</strong> Good for fixed data like coordinates</li>
+            </ul>
+            <div class="code-container">
+                <pre class="code-block" id="code12"># Differences demonstration
+my_list = [1, 2, 3]
+my_list[0] = 10        # This works - lists are mutable
+print(my_list)         # [10, 2, 3]
+
+my_tuple = (1, 2, 3)
+# my_tuple[0] = 10     # This would cause an error!</pre>
+                <button class="copy-btn" onclick="copyCode('code12')">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 7: Dictionaries & Sets -->
+    <div class="slide" data-slide="7">
+        <div class="slide-header">
+            <div class="slide-number">7</div>
+            <h2 class="slide-title">Dictionaries & Sets</h2>
+        </div>
+        <div class="content-section">
+            <h3><i class="fas fa-info-circle"></i> What are Dictionaries?
+                <button class="flowchart-btn" onclick="showFlowchart('dict-flowchart')">
+                    <i class="fas fa-project-diagram"></i> View Flowchart
+                </button>
+            </h3>
+            <p>Think of a dictionary like a <strong>real dictionary</strong> or <strong>phone book</strong>:</p>
+            
+            <ul class="custom-list">
+                <li>🔑 <strong>Key-Value Pairs:</strong> Word → Definition, Name → Phone Number</li>
+                <li>🔍 <strong>Fast Lookup:</strong> Find meaning by word, not by page number</li>
+                <li>📝 <strong>Unique Keys:</strong> Each word appears only once</li>
+                <li>✏️ <strong>Changeable:</strong> Add new words, update definitions</li>
+            </ul>
+            
+            <h3><i class="fas fa-info-circle"></i> What are Sets?</h3>
+            <p>Think of a set like a <strong>bag of unique marbles</strong>:</p>
+            
+            <ul class="custom-list">
+                <li>🎯 <strong>No Duplicates:</strong> Each marble is unique</li>
+                <li>🔄 <strong>No Order:</strong> Marbles can be in any position</li>
+                <li>⚡ <strong>Fast Checking:</strong> Quickly see if a marble exists</li>
+            </ul>
+            
+            <div class="important-notes">
+                <h4><i class="fas fa-lightbulb"></i> When to Use What:</h4>
+                <ul>
+                    <li><strong>Dictionary:</strong> Student grades, contact info, settings</li>
+                    <li><strong>Set:</strong> Unique visitors, tags, categories, removing duplicates</li>
+                    <li><strong>Set Methods:</strong> add(), remove(), discard(), update(), pop()</li>
+                </ul>
+            </div>
+            
+            <h3><i class="fas fa-key"></i> Let's Code Dictionaries & Sets:</h3>
+            <div class="code-container">
+                <pre class="code-block" id="code13"># Creating dictionaries
+student = {
+    "name": "Alice",
+    "age": 20,
+    "grade": "A"
+}
+
+# Accessing values
+print(student["name"])        # Alice
+print(student.get("age"))     # 20
+
+# Adding/updating values
+student["city"] = "Boston"    # Add new key-value
+student["age"] = 21           # Update existing value
+
+# Dictionary methods
+print(student.keys())         # All keys
+print(student.values())       # All values
+print(student.items())        # Key-value pairs</pre>
+                <button class="copy-btn" onclick="copyCode('code13')">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+            <h3><i class="fas fa-circle"></i> Sets & Methods:</h3>
+            <div class="code-container">
+                <pre class="code-block" id="code14"># Creating sets (unique items only)
+fruits = {"apple", "banana", "orange"}
+numbers = {1, 2, 3, 3, 2, 1}  # Duplicates removed
+print(numbers)  # {1, 2, 3}
+
+# Set methods
+fruits.add("grape")           # Add single item
+fruits.update(["mango", "kiwi"])  # Add multiple items
+fruits.remove("banana")       # Remove item (error if not found)
+fruits.discard("pear")        # Remove item (no error if not found)
+popped = fruits.pop()         # Remove and return random item
+print("apple" in fruits)      # Check membership
+print(len(fruits))            # Number of items
+
+# Set operations
+set1 = {1, 2, 3}
+set2 = {3, 4, 5}
+print(set1 & set2)           # Intersection: {3}
+print(set1 | set2)           # Union: {1, 2, 3, 4, 5}
+print(set1 - set2)           # Difference: {1, 2}
+print(set1 ^ set2)           # Symmetric difference: {1, 2, 4, 5}</pre>
+                <button class="copy-btn" onclick="copyCode('code14')">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 8: Quick Reference & Memory Tips -->
+    <div class="slide" data-slide="8">
+        <div class="slide-header">
+            <div class="slide-number">8</div>
+            <h2 class="slide-title">Quick Reference & Memory Tips</h2>
+        </div>
+        <div class="content-section">
+            <h3><i class="fas fa-brain"></i> Memory Tricks:</h3>
+            <div class="important-notes">
+                <h4><i class="fas fa-lightbulb"></i> Easy Ways to Remember:</h4>
+                <ul>
+                    <li><strong>Lists []:</strong> "Square brackets for Changeable lists"</li>
+                    <li><strong>Tuples ():</strong> "Parentheses for Permanent data"</li>
+                    <li><strong>Dictionaries {}:</strong> "Curly braces for Key-value pairs"</li>
+                    <li><strong>Sets {}:</strong> "Curly braces for Unique items only"</li>
+                    <li><strong>While:</strong> "Keep doing WHILE condition is true"</li>
+                    <li><strong>For:</strong> "FOR each item in collection"</li>
+                </ul>
+            </div>
+            
+            <h3><i class="fas fa-table"></i> Data Structure Comparison:</h3>
+            <div class="code-container">
+                <pre class="code-block" id="code17"># Quick Comparison
+my_list = [1, 2, 3, 2]        # Ordered, changeable, allows duplicates
+my_tuple = (1, 2, 3, 2)       # Ordered, unchangeable, allows duplicates  
+my_dict = {"a": 1, "b": 2}    # Ordered (Python 3.7+), changeable, no duplicate keys
+my_set = {1, 2, 3}            # Unordered, changeable, no duplicates
+
+# When to use what?
+# List: Shopping cart items (can add/remove)
+# Tuple: GPS coordinates (fixed location)
+# Dict: Student grades (name -> grade)
+# Set: Unique website visitors</pre>
+                <button class="copy-btn" onclick="copyCode('code17')">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+            
+            <h3><i class="fas fa-dumbbell"></i> Practice Exercises:</h3>
+            <ul class="custom-list">
+                <li>Create a program that removes duplicates from a list using sets</li>
+                <li>Build a simple grade calculator using dictionaries</li>
+                <li>Make a number guessing game using while loops</li>
+                <li>Create a menu system using if-elif-else</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Slide 9: Mini-Projects -->
+    <div class="slide" data-slide="9">
+        <div class="slide-header">
+            <div class="slide-number">9</div>
+            <h2 class="slide-title">Mini-Projects</h2>
+        </div>
+        <div class="content-section">
+            <p>Apply your control flow and data structure knowledge with these hands-on projects.</p>
+            <h3><i class="fas fa-tasks"></i> Project 1: To-Do List Manager</h3>
+            <div class="code-container">
+                <pre class="code-block" id="code15"># Simple To-Do List Manager
+todo_list = []
+
+while True:
+    print("\n=== TO-DO LIST ===")
+    print("1. Add task")
+    print("2. View tasks")
+    print("3. Remove task")
+    print("4. Quit")
+    
+    choice = input("Choose option (1-4): ")
+    
+    if choice == "1":
+        task = input("Enter task: ")
+        todo_list.append(task)
+        print("Task added!")
+    elif choice == "2":
+        if todo_list:
+            for i, task in enumerate(todo_list, 1):
+                print(f"{i}. {task}")
+        else:
+            print("No tasks yet!")
+    elif choice == "3":
+        if todo_list:
+            for i, task in enumerate(todo_list, 1):
+                print(f"{i}. {task}")
+            try:
+                index = int(input("Enter task number to remove: ")) - 1
+                removed = todo_list.pop(index)
+                print(f"Removed: {removed}")
+            except:
+                print("Invalid task number!")
+        else:
+            print("No tasks to remove!")
+    elif choice == "4":
+        print("Goodbye!")
+        break
+    else:
+        print("Invalid choice!")</pre>
+                <button class="copy-btn" onclick="copyCode('code15')">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+            <h3><i class="fas fa-question-circle"></i> Project 2: Quiz Game</h3>
+            <div class="code-container">
+                <pre class="code-block" id="code16"># Simple Quiz Game
+questions = [
+    {"question": "What is 2 + 2?", "answer": "4"},
+    {"question": "Capital of France?", "answer": "paris"},
+    {"question": "Largest planet?", "answer": "jupiter"}
+]
+
+score = 0
+print("=== QUIZ GAME ===")
+
+for i, q in enumerate(questions, 1):
+    print(f"\nQuestion {i}: {q['question']}")
+    user_answer = input("Your answer: ").lower().strip()
+    
+    if user_answer == q["answer"].lower():
+        print("Correct! ✓")
+        score += 1
+    else:
+        print(f"Wrong! The answer is: {q['answer']}")
+
+print(f"\nFinal Score: {score}/{len(questions)}")
+percentage = (score / len(questions)) * 100
+print(f"Percentage: {percentage:.1f}%")
+
+if percentage >= 80:
+    print("Excellent! 🌟")
+elif percentage >= 60:
+    print("Good job! 👍")
+else:
+    print("Keep practicing! 📚")</pre>
+                <button class="copy-btn" onclick="copyCode('code16')">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="navigation">
+        <button class="nav-btn prev-btn" onclick="changeSlide(-1)" aria-label="Previous slide">
+            <i class="fas fa-chevron-left"></i>
+        </button>
+        <div class="slide-counter">
+            <span id="currentSlide">1</span> / <span id="totalSlides">9</span>
+        </div>
+        <div style="display: flex; align-items: center;">
+            <button class="nav-btn next-btn" onclick="changeSlide(1)" aria-label="Next slide">
+                <i class="fas fa-chevron-right"></i>
+            </button>
+            <button class="fullscreen-btn" onclick="toggleFullscreen()" aria-label="Toggle fullscreen" id="fullscreenBtn">
+                <i class="fas fa-expand"></i>
+            </button>
+        </div>
+    </div>
+    
+    <!-- Flowchart Modals -->
+    <div id="conditional-flowchart" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeFlowchart('conditional-flowchart')">&times;</span>
+            <h2>Conditional Statement Flowchart</h2>
+            <div id="conditional-chart" class="flowchart-container"></div>
+        </div>
+    </div>
+
+    <div id="grading-flowchart" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeFlowchart('grading-flowchart')">&times;</span>
+            <h2>Grading System Flowchart</h2>
+            <div id="grading-chart" class="flowchart-container"></div>
+        </div>
+    </div>
+    
+    <div id="logical-flowchart" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeFlowchart('logical-flowchart')">&times;</span>
+            <h2>Logical Operators Flowchart</h2>
+            <div id="logical-chart" class="flowchart-container"></div>
+        </div>
+    </div>
+    
+    <div id="while-flowchart" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeFlowchart('while-flowchart')">&times;</span>
+            <h2>While Loop Flowchart</h2>
+            <div id="while-chart" class="flowchart-container"></div>
+        </div>
+    </div>
+    
+    <div id="for-flowchart" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeFlowchart('for-flowchart')">&times;</span>
+            <h2>For Loop Flowchart</h2>
+            <div id="for-chart" class="flowchart-container"></div>
+        </div>
+    </div>
+    
+    <div id="list-flowchart" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeFlowchart('list-flowchart')">&times;</span>
+            <h2>List Operations Flowchart</h2>
+            <div id="list-chart" class="flowchart-container"></div>
+        </div>
+    </div>
+    
+    <div id="tuple-flowchart" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeFlowchart('tuple-flowchart')">&times;</span>
+            <h2>Tuple vs List Comparison</h2>
+            <div id="tuple-chart" class="flowchart-container"></div>
+        </div>
+    </div>
+    
+    <div id="dict-flowchart" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeFlowchart('dict-flowchart')">&times;</span>
+            <h2>Dictionary Operations Flowchart</h2>
+            <div id="dict-chart" class="flowchart-container"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentSlide = 0;
+    const totalSlides = 9;
+    const slideshowContainer = document.getElementById('slideshowContainer');
+    const fullscreenBtn = document.getElementById('fullscreenBtn');
+    let isFullscreen = false;
+
+    function updateSlideCounter() {
+        document.getElementById('currentSlide').textContent = currentSlide === 0 ? 1 : currentSlide;
+        document.getElementById('totalSlides').textContent = totalSlides;
+    }
+
+    function updateProgressBar() {
+        const progressBar = document.getElementById('progressBar');
+        const progress = currentSlide === 0 ? 0 : (currentSlide / totalSlides) * 100;
+        progressBar.style.width = `${progress}%`;
+    }
+
+    function goToSlide(slideIndex) {
+        document.querySelectorAll('.slide').forEach(slide => {
+            slide.classList.remove('active');
+        });
+        currentSlide = slideIndex;
+        document.querySelector(`.slide[data-slide="${currentSlide}"]`).classList.add('active');
+        updateSlideCounter();
+        updateProgressBar();
+        document.querySelector('.prev-btn').disabled = currentSlide === 0;
+        document.querySelector('.next-btn').disabled = currentSlide === totalSlides;
+    }
+
+    function changeSlide(direction) {
+        let newSlide = currentSlide + direction;
+        if (newSlide < 0) newSlide = 0;
+        if (newSlide > totalSlides) newSlide = totalSlides;
+        goToSlide(newSlide);
+    }
+
+    function copyCode(codeId) {
+        const codeElement = document.getElementById(codeId);
+        if (!codeElement) return;
+        
+        const textToCopy = codeElement.textContent;
+        const copyBtn = codeElement.parentElement.querySelector('.copy-btn');
+        
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                showCopySuccess(copyBtn);
+            }).catch(() => {
+                fallbackCopy(textToCopy, copyBtn);
+            });
+        } else {
+            fallbackCopy(textToCopy, copyBtn);
+        }
+    }
+    
+    function fallbackCopy(text, copyBtn) {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.focus();
+        textarea.select();
+        
+        try {
+            document.execCommand('copy');
+            showCopySuccess(copyBtn);
+        } catch (err) {
+            console.error('Copy failed:', err);
+        }
+        
+        document.body.removeChild(textarea);
+    }
+    
+    function showCopySuccess(copyBtn) {
+        if (!copyBtn) return;
+        copyBtn.innerHTML = '<i class="fas fa-check"></i>';
+        copyBtn.classList.add('copied');
+        
+        setTimeout(() => {
+            copyBtn.innerHTML = '<i class="fas fa-copy"></i>';
+            copyBtn.classList.remove('copied');
+        }, 2000);
+    }
+
+    function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+            if (slideshowContainer.requestFullscreen) {
+                slideshowContainer.requestFullscreen();
+            }
+            isFullscreen = true;
+            fullscreenBtn.innerHTML = '<i class="fas fa-compress"></i>';
+        } else {
+            if (document.exitFullscreen) {
+                document.exitFullscreen();
+            }
+            isFullscreen = false;
+            fullscreenBtn.innerHTML = '<i class="fas fa-expand"></i>';
+        }
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') changeSlide(1);
+        else if (e.key === 'ArrowLeft') changeSlide(-1);
+        else if (e.key === 'f' || e.key === 'F') toggleFullscreen();
+    });
+
+    // Flowchart functions
+    function showFlowchart(modalId) {
+        document.getElementById(modalId).style.display = 'block';
+        
+        if (modalId === 'conditional-flowchart') {
+            const container = document.getElementById('conditional-chart');
+            container.innerHTML = ''; // Clear previous flowchart
+            
+            const conditionalCode = `st=>start: START
+            input=>operation: Get age = 18
+            cond=>condition: age >= 18?
+            output=>operation: Print: You are an adult
+            cont=>operation: Continue to next statement
+            e=>end: END
+            
+            st->input->cond
+            cond(yes)->output->e
+            cond(no)->cont->e`;
+            
+            const chart = flowchart.parse(conditionalCode);
+            chart.drawSVG('conditional-chart');
+        }
+        
+        if (modalId === 'grading-flowchart') {
+            const container = document.getElementById('grading-chart');
+            container.innerHTML = '';
+            
+            const gradingCode = `st=>start: START
+            input=>operation: Get score = 85
+            cond1=>condition: score >= 90?
+            cond2=>condition: score >= 80?
+            cond3=>condition: score >= 70?
+            cond4=>condition: score >= 60?
+            gradeA=>operation: grade = A
+            gradeB=>operation: grade = B
+            gradeC=>operation: grade = C
+            gradeD=>operation: grade = D
+            gradeF=>operation: grade = F
+            output=>operation: Print grade
+            e=>end: END
+            
+            st->input->cond1
+            cond1(yes)->gradeA->output->e
+            cond1(no)->cond2
+            cond2(yes)->gradeB->output
+            cond2(no)->cond3
+            cond3(yes)->gradeC->output
+            cond3(no)->cond4
+            cond4(yes)->gradeD->output
+            cond4(no)->gradeF->output`;
+            
+            const chart = flowchart.parse(gradingCode);
+            chart.drawSVG('grading-chart');
+        }
+        
+        if (modalId === 'logical-flowchart') {
+            const container = document.getElementById('logical-chart');
+            container.innerHTML = '';
+            
+            const logicalCode = `st=>start: START
+            input1=>operation: age = 25, has_license = True
+            andCond=>condition: age >= 18 AND has_license?
+            canDrive=>operation: Print "Can drive"
+            input2=>operation: day = "Saturday"
+            orCond=>condition: day == "Saturday" OR day == "Sunday"?
+            weekend=>operation: Print "It's weekend!"
+            input3=>operation: is_raining = False
+            notCond=>condition: NOT is_raining?
+            walk=>operation: Print "Go for a walk"
+            e=>end: END
+            
+            st->input1->andCond
+            andCond(yes)->canDrive->input2
+            andCond(no)->input2
+            input2->orCond
+            orCond(yes)->weekend->input3
+            orCond(no)->input3
+            input3->notCond
+            notCond(yes)->walk->e
+            notCond(no)->e`;
+            
+            const chart = flowchart.parse(logicalCode);
+            chart.drawSVG('logical-chart');
+        }
+        
+        if (modalId === 'while-flowchart') {
+            const container = document.getElementById('while-chart');
+            container.innerHTML = '';
+            
+            const whileCode = `st=>start: START
+            init=>operation: count = 1
+            cond=>condition: count <= 5?
+            print=>operation: Print count
+            increment=>operation: count = count + 1
+            e=>end: END
+            
+            st->init->cond
+            cond(yes)->print->increment->cond
+            cond(no)->e`;
+            
+            const chart = flowchart.parse(whileCode);
+            chart.drawSVG('while-chart');
+        }
+        
+        if (modalId === 'for-flowchart') {
+            const container = document.getElementById('for-chart');
+            container.innerHTML = '';
+            
+            const forCode = `st=>start: START
+            init=>operation: for i in range(5)
+            print=>operation: Print i
+            check=>condition: More items in range?
+            e=>end: END
+            
+            st->init->print->check
+            check(yes)->print
+            check(no)->e`;
+            
+            const chart = flowchart.parse(forCode);
+            chart.drawSVG('for-chart');
+        }
+        
+        if (modalId === 'list-flowchart') {
+            const container = document.getElementById('list-chart');
+            container.innerHTML = '';
+            
+            const listCode = `st=>start: START
+            create=>operation: fruits = ["apple", "banana"]
+            access=>operation: Print fruits[0] → "apple"
+            append=>operation: fruits.append("orange")
+            remove=>operation: fruits.remove("banana")
+            final=>operation: Print fruits → ["apple", "orange"]
+            e=>end: END
+            
+            st->create->access->append->remove->final->e`;
+            
+            const chart = flowchart.parse(listCode);
+            chart.drawSVG('list-chart');
+        }
+        
+        if (modalId === 'tuple-flowchart') {
+            const container = document.getElementById('tuple-chart');
+            container.innerHTML = '';
+            
+            const tupleCode = `st=>start: START
+            listCreate=>operation: my_list = [1, 2, 3]
+            tupleCreate=>operation: my_tuple = (1, 2, 3)
+            listModify=>operation: my_list[0] = 10 ✓
+            tupleModify=>operation: my_tuple[0] = 10 ✗ ERROR!
+            listResult=>operation: Result: [10, 2, 3]
+            tupleResult=>operation: Result: (1, 2, 3) unchanged
+            e=>end: END
+            
+            st->listCreate->tupleCreate
+            listCreate->listModify->listResult->e
+            tupleCreate->tupleModify->tupleResult->e`;
+            
+            const chart = flowchart.parse(tupleCode);
+            chart.drawSVG('tuple-chart');
+        }
+        
+        if (modalId === 'dict-flowchart') {
+            const container = document.getElementById('dict-chart');
+            container.innerHTML = '';
+            
+            const dictCode = `st=>start: START
+            create=>operation: student = {"name": "Alice", "age": 20}
+            access=>operation: Print student["name"] → "Alice"
+            add=>operation: student["grade"] = "A"
+            update=>operation: student["age"] = 21
+            keys=>operation: Print student.keys()
+            values=>operation: Print student.values()
+            e=>end: END
+            
+            st->create->access->add->update->keys->values->e`;
+            
+            const chart = flowchart.parse(dictCode);
+            chart.drawSVG('dict-chart');
+        }
+    }
+    
+    function closeFlowchart(modalId) {
+        document.getElementById(modalId).style.display = 'none';
+    }
+    
+    // Close modal when clicking outside
+    window.onclick = function(event) {
+        if (event.target.classList.contains('modal')) {
+            event.target.style.display = 'none';
+        }
+    }
+
+    window.addEventListener('load', () => {
+        updateSlideCounter();
+        updateProgressBar();
+        document.querySelector('.prev-btn').disabled = true;
+        
+        // Flowchart.js is ready to use
+    });
+</script>
+</body>
+</html>

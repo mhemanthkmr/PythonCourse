@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 4: Introduction to OOP & Final Project</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/raphael/2.3.0/raphael.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/flowchart/1.17.1/flowchart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, sans-serif;
+        }
+        :root {
+            --primary: #3776ab;
+            --primary-dark: #2d5f8f;
+            --secondary: #ffd43b;
+            --accent: #4b8bbe;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --light-gray: #e9ecef;
+            --success: #4ade80;
+            --warning: #ff9500;
+            --card-shadow: 0 10px 30px rgba(55, 118, 171, 0.15);
+            --border-radius: 16px;
+            --transition: all 0.3s ease;
+            --python-gradient: linear-gradient(135deg, #2d5f8f 0%, #3776ab 70%, #ffd43b 100%);
+        }
+        body {
+            background: linear-gradient(135deg, #f0f4f8 0%, #e1ecf4 100%);
+            color: var(--dark);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .slideshow-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+            background: white;
+            height: 85vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .slide {
+            display: none;
+            padding: 50px;
+            flex: 1;
+            overflow-y: auto;
+        }
+        .slide.active {
+            display: block;
+            animation: slideIn 0.5s ease-out;
+        }
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .slide-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 40px;
+            padding-bottom: 25px;
+            border-bottom: 2px solid var(--light-gray);
+        }
+        .slide-number {
+            background: var(--primary);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-right: 20px;
+            flex-shrink: 0;
+        }
+        .slide-title {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin: 0;
+        }
+        .content-section {
+            margin-bottom: 30px;
+        }
+        .content-section h3 {
+            font-size: 1.6rem;
+            margin-bottom: 20px;
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+        }
+        .content-section h3 i {
+            margin-right: 12px;
+            color: var(--primary);
+        }
+        .content-section p {
+            margin-bottom: 15px;
+            color: var(--dark);
+            font-size: 1.15rem;
+            line-height: 1.7;
+        }
+        .code-container {
+            position: relative;
+            margin: 25px 0;
+        }
+        .code-block {
+            background: #1e3a5f;
+            color: #e8f4fd;
+            padding: 25px;
+            border-radius: 14px;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 1.1rem;
+            overflow-x: auto;
+            line-height: 1.6;
+            border-left: 4px solid var(--secondary);
+            margin: 0;
+        }
+        .copy-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 14px;
+            transition: var(--transition);
+            z-index: 10;
+        }
+        .copy-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+        .copy-btn.copied {
+            background: var(--success);
+        }
+        .highlight {
+            background: rgba(255, 212, 59, 0.2);
+            color: var(--primary-dark);
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-weight: 600;
+            font-family: 'Fira Code', monospace;
+            font-size: 1.05rem;
+        }
+        .custom-list {
+            padding-left: 20px;
+            margin: 20px 0;
+            list-style: none;
+        }
+        .custom-list li {
+            position: relative;
+            padding-left: 25px;
+            margin-bottom: 12px;
+            color: var(--dark);
+            font-size: 1.15rem;
+            line-height: 1.6;
+        }
+        .custom-list li:before {
+            content: "•";
+            position: absolute;
+            left: 0;
+            color: var(--primary);
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        .important-notes {
+            background: #f8f9fa;
+            border-left: 4px solid var(--warning);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 25px 0;
+        }
+        .important-notes h4 {
+            color: var(--warning);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            font-size: 1.3rem;
+        }
+        .important-notes h4 i {
+            margin-right: 10px;
+        }
+        .important-notes ul {
+            padding-left: 20px;
+            margin: 10px 0;
+        }
+        .important-notes li {
+            position: relative;
+            padding-left: 25px;
+            margin-bottom: 10px;
+            color: var(--dark);
+            font-size: 1.1rem;
+            line-height: 1.6;
+            list-style: none;
+        }
+        .important-notes li:before {
+            content: "•";
+            position: absolute;
+            left: 0;
+            color: var(--warning);
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 25px 50px;
+            background: var(--light);
+            border-top: 1px solid var(--light-gray);
+        }
+        .nav-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 22px;
+            transition: var(--transition);
+            box-shadow: 0 6px 15px rgba(55, 118, 171, 0.4);
+        }
+        .nav-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-3px);
+        }
+        .nav-btn:disabled {
+            background: var(--light-gray);
+            color: var(--gray);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        .slide-counter {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--gray);
+        }
+        .fullscreen-btn {
+            background: var(--secondary);
+            color: var(--dark);
+            border: none;
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 20px;
+            transition: var(--transition);
+            box-shadow: 0 6px 15px rgba(255, 212, 59, 0.4);
+            margin-left: 15px;
+        }
+        .fullscreen-btn:hover {
+            background: #e6c035;
+            transform: translateY(-3px);
+        }
+        .title-slide {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            height: 100%;
+            padding: 60px;
+            background: linear-gradient(135deg, #2d5f8f 0%, #3776ab 70%, #ffd43b 100%);
+            color: white;
+        }
+        .title-slide h1 {
+            font-size: 3.5rem;
+            margin-bottom: 25px;
+            font-weight: 800;
+            text-shadow: 0 3px 15px rgba(0,0,0,0.3);
+            color: white;
+        }
+        .title-slide .subtitle {
+            font-size: 1.8rem;
+            font-weight: 300;
+            max-width: 900px;
+            line-height: 1.6;
+            opacity: 0.95;
+            color: white;
+        }
+        .progress-container {
+            height: 8px;
+            background: var(--light-gray);
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 10;
+        }
+        .progress-bar {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        /* Flowchart Modal Styles */
+        .flowchart-btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 12px;
+            margin-left: 10px;
+            transition: var(--transition);
+        }
+        .flowchart-btn:hover {
+            background: var(--primary);
+            transform: translateY(-1px);
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 10000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.8);
+        }
+        .modal-content {
+            background-color: white;
+            margin: 2% auto;
+            padding: 30px;
+            border-radius: 15px;
+            width: 95%;
+            max-width: 1200px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            animation: modalSlideIn 0.3s ease-out;
+        }
+        @keyframes modalSlideIn {
+            from { opacity: 0; transform: translateY(-50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            position: absolute;
+            right: 20px;
+            top: 15px;
+        }
+        .close:hover {
+            color: var(--primary);
+        }
+        .flowchart-container {
+            text-align: center;
+            margin: 20px 0;
+            min-height: 400px;
+        }
+        /* Beautify flowchart elements */
+        .flowchart-container svg {
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .flowchart-container rect {
+            rx: 8;
+            ry: 8;
+        }
+        /* Python theme colors for flowchart */
+        .flowchart-container svg rect[class*="start"],
+        .flowchart-container svg rect[class*="end"] {
+            fill: #3776ab !important;
+        }
+        .flowchart-container svg text[class*="start"],
+        .flowchart-container svg text[class*="end"] {
+            fill: white !important;
+            font-weight: bold !important;
+        }
+        .flowchart-container svg rect[class*="operation"] {
+            fill: #ffd43b !important;
+        }
+        .flowchart-container svg text[class*="operation"] {
+            fill: #2d5f8f !important;
+            font-weight: bold !important;
+        }
+        .flowchart-container svg path[class*="condition"],
+        .flowchart-container svg polygon[class*="condition"] {
+            fill: #4b8bbe !important;
+        }
+        .flowchart-container svg text[class*="condition"] {
+            fill: white !important;
+            font-weight: bold !important;
+        }
+    </style>
+</head>
+<body>
+<div class="slideshow-container" id="slideshowContainer">
+    <div class="progress-container">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <!-- Title Slide -->
+    <div class="slide active" data-slide="0">
+        <div class="title-slide">
+            <h1>Week 4: Introduction to OOP & Final Project</h1>
+            <div class="subtitle">Week Goal: Introduce object-oriented thinking and consolidate learning</div>
+        </div>
+    </div>
+
+    <!-- Slide 1: Classes and Objects -->
+    <div class="slide" data-slide="1">
+        <div class="slide-header">
+            <div class="slide-number">1</div>
+            <h2 class="slide-title">Classes and Objects</h2>
+        </div>
+        <div class="content-section">
+            <h3><i class="fas fa-cube"></i> What are Classes and Objects?
+                <button class="flowchart-btn" onclick="showFlowchart('class-object-flowchart')">
+                    <i class="fas fa-project-diagram"></i> View Flowchart
+                </button>
+            </h3>
+            <p>Think of classes and objects like <strong>blueprints and houses</strong>:</p>
+            <ul class="custom-list">
+                <li><strong>🏗️ Class:</strong> Blueprint/template for building houses</li>
+                <li><strong>🏠 Object:</strong> Actual house built from the blueprint</li>
+                <li><strong>📋 Attributes:</strong> House features (color, size, rooms)</li>
+                <li><strong>🔧 Methods:</strong> House actions (open door, turn on lights)</li>
+            </ul>
+            
+            <div class="important-notes">
+                <h4><i class="fas fa-brain"></i> Real-World Examples:</h4>
+                <ul>
+                    <li><strong>Car Class:</strong> Blueprint → Car Objects: Toyota, Honda, BMW</li>
+                    <li><strong>Student Class:</strong> Template → Student Objects: Alice, Bob, Carol</li>
+                    <li><strong>Phone Class:</strong> Design → Phone Objects: iPhone, Samsung, Pixel</li>
+                </ul>
+            </div>
+            
+            <h3><i class="fas fa-code"></i> Creating Your First Class:</h3>
+            <div class="code-container">
+                <pre class="code-block" id="code1"># Define a class
+class Dog:
+    # Class attribute (shared by all dogs)
+    species = "Canis lupus"
+    
+    # Instance attributes (unique to each dog)
+    def __init__(self, name, age, breed):
+        self.name = name      # Instance attribute
+        self.age = age        # Instance attribute
+        self.breed = breed    # Instance attribute
+    
+    # Instance method
+    def bark(self):
+        return f"{self.name} says Woof!"
+    
+    def get_info(self):
+        return f"{self.name} is a {self.age}-year-old {self.breed}"
+
+# Create objects (instances)
+dog1 = Dog("Buddy", 3, "Golden Retriever")
+dog2 = Dog("Max", 5, "German Shepherd")
+
+# Use the objects
+print(dog1.bark())        # Buddy says Woof!
+print(dog2.get_info())    # Max is a 5-year-old German Shepherd
+print(dog1.species)       # Canis lupus</pre>
+                <button class="copy-btn" onclick="copyCode('code1')">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 2: Constructor (__init__) -->
+    <div class="slide" data-slide="2">
+        <div class="slide-header">
+            <div class="slide-number">2</div>
+            <h2 class="slide-title">The __init__ Constructor</h2>
+        </div>
+        <div class="content-section">
+            <h3><i class="fas fa-hammer"></i> What is __init__?
+                <button class="flowchart-btn" onclick="showFlowchart('constructor-flowchart')">
+                    <i class="fas fa-project-diagram"></i> View Flowchart
+                </button>
+            </h3>
+            <p>Think of __init__ like <strong>setting up a new phone</strong>:</p>
+            <ul class="custom-list">
+                <li><strong>📱 New Phone:</strong> Comes with default settings</li>
+                <li><strong>⚙️ Setup Process:</strong> Configure name, wallpaper, apps</li>
+                <li><strong>✅ Ready to Use:</strong> Phone personalized and functional</li>
+            </ul>
+            
+            <div class="code-container">
+                <pre class="code-block" id="code2"># Student class with constructor
+class Student:
+    def __init__(self, name, student_id, grade=9):
+        # Initialize instance attributes
+        self.name = name
+        self.student_id = student_id
+        self.grade = grade
+        self.subjects = []  # Empty list for subjects
+        self.gpa = 0.0
+    
+    def add_subject(self, subject):
+        self.subjects.append(subject)
+        print(f"Added {subject} to {self.name}'s subjects")
+    
+    def display_info(self):
+        print(f"Student: {self.name}")
+        print(f"ID: {self.student_id}")
+        print(f"Grade: {self.grade}")
+        print(f"Subjects: {', '.join(self.subjects)}")
+        print(f"GPA: {self.gpa}")
+
+# Create student objects
+alice = Student("Alice Johnson", "S001", 10)
+bob = Student("Bob Smith", "S002")  # Uses default grade=9
+
+# Use the objects
+alice.add_subject("Math")
+alice.add_subject("Science")
+alice.display_info()</pre>
+                <button class="copy-btn" onclick="copyCode('code2')">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+
+            <h3><i class="fas fa-tools"></i> Constructor with Validation:</h3>
+            <div class="code-container">
+                <pre class="code-block" id="code3"># BankAccount with validation
+class BankAccount:
+    def __init__(self, account_holder, initial_balance=0):
+        self.account_holder = account_holder
+        # Validate initial balance
+        if initial_balance < 0:
+            print("Initial balance cannot be negative. Setting to 0.")
+            self.balance = 0
+        else:
+            self.balance = initial_balance
+        self.transaction_history = []
+        print(f"Account created for {account_holder} with balance: ${self.balance}")
+    
+    def get_balance(self):
+        return f"Current balance: ${self.balance}"
+
+# Create accounts
+account1 = BankAccount("Alice", 1000)    # Account created for Alice with balance: $1000
+account2 = BankAccount("Bob", -50)       # Initial balance cannot be negative. Setting to 0.
+                                         # Account created for Bob with balance: $0
+
+print(account1.get_balance())  # Current balance: $1000</pre>
+                <button class="copy-btn" onclick="copyCode('code3')">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 3: Encapsulation -->
+    <div class="slide" data-slide="3">
+        <div class="slide-header">
+            <div class="slide-number">3</div>
+            <h2 class="slide-title">Encapsulation Basics</h2>
+        </div>
+        <div class="content-section">
+            <h3><i class="fas fa-lock"></i> Public vs Private Attributes
+                <button class="flowchart-btn" onclick="showFlowchart('encapsulation-flowchart')">
+                    <i class="fas fa-project-diagram"></i> View Flowchart
+                </button>
+            </h3>
+            <p>Think of encapsulation like <strong>rooms in your house</strong>:</p>
+            <ul class="custom-list">
+                <li><strong>🚪 Public:</strong> Living room - everyone can access</li>
+                <li><strong>🔒 Private:</strong> Bedroom - only you should access</li>
+                <li><strong>🛡️ Protection:</strong> Keep important data safe</li>
+            </ul>
+            
+            <div class="code-container">
+                <pre class="code-block" id="code4"># Encapsulation example
+class BankAccount:
+    def __init__(self, account_holder, initial_balance=0):
+        self.account_holder = account_holder    # Public attribute
+        self._balance = initial_balance         # "Private" attribute (convention)
+        self._pin = None                        # "Private" attribute
+    
+    # Public method to access private balance
+    def get_balance(self):
+        return self._balance
+    
+    # Public method to set PIN (with validation)
+    def set_pin(self, pin):
+        if len(str(pin)) == 4:
+            self._pin = pin
+            print("PIN set successfully")
+        else:
+            print("PIN must be 4 digits")
+    
+    # Private method (convention)
+    def _validate_pin(self, pin):
+        return self._pin == pin
+    
+    # Public method using private validation
+    def withdraw(self, amount, pin):
+        if not self._validate_pin(pin):
+            return "Invalid PIN"
+        if amount > self._balance:
+            return "Insufficient funds"
+        self._balance -= amount
+        return f"Withdrew ${amount}. New balance: ${self._balance}"
+
+# Usage
+account = BankAccount("Alice", 1000)
+account.set_pin(1234)
+
+# Good practice - use public methods
+print(account.get_balance())  # 1000
+print(account.withdraw(100, 1234))  # Withdrew $100. New balance: $900
+
+# Bad practice - direct access to "private" attributes
+print(account._balance)  # 900 (works but not recommended)</pre>
+                <button class="copy-btn" onclick="copyCode('code4')">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 4: Inheritance -->
+    <div class="slide" data-slide="4">
+        <div class="slide-header">
+            <div class="slide-number">4</div>
+            <h2 class="slide-title">Inheritance</h2>
+        </div>
+        <div class="content-section">
+            <h3><i class="fas fa-sitemap"></i> What is Inheritance?
+                <button class="flowchart-btn" onclick="showFlowchart('inheritance-flowchart')">
+                    <i class="fas fa-project-diagram"></i> View Flowchart
+                </button>
+            </h3>
+            <p>Think of inheritance like <strong>family traits</strong>:</p>
+            <ul class="custom-list">
+                <li><strong>👨‍👩‍👧‍👦 Parent Class:</strong> Parents with common traits</li>
+                <li><strong>👶 Child Class:</strong> Children inherit parent traits</li>
+                <li><strong>🆕 New Features:</strong> Children can have unique abilities</li>
+                <li><strong>🔄 Override:</strong> Children can modify inherited behavior</li>
+            </ul>
+            
+            <div class="code-container">
+                <pre class="code-block" id="code5"># Parent class (Base class)
+class Animal:
+    def __init__(self, name, species):
+        self.name = name
+        self.species = species
+    
+    def make_sound(self):
+        return f"{self.name} makes a sound"
+    
+    def sleep(self):
+        return f"{self.name} is sleeping"
+
+# Child class (Derived class)
+class Dog(Animal):
+    def __init__(self, name, breed):
+        super().__init__(name, "Canine")  # Call parent constructor
+        self.breed = breed
+    
+    # Override parent method
+    def make_sound(self):
+        return f"{self.name} barks: Woof!"
+    
+    # New method specific to Dog
+    def fetch(self):
+        return f"{self.name} fetches the ball"
+
+class Cat(Animal):
+    def __init__(self, name, color):
+        super().__init__(name, "Feline")
+        self.color = color
+    
+    # Override parent method
+    def make_sound(self):
+        return f"{self.name} meows: Meow!"
+    
+    # New method specific to Cat
+    def climb(self):
+        return f"{self.name} climbs the tree"
+
+# Create objects
+dog = Dog("Buddy", "Golden Retriever")
+cat = Cat("Whiskers", "Orange")
+
+# Use inherited and overridden methods
+print(dog.make_sound())  # Buddy barks: Woof!
+print(cat.make_sound())  # Whiskers meows: Meow!
+print(dog.sleep())       # Buddy is sleeping (inherited)
+print(dog.fetch())       # Buddy fetches the ball (unique to Dog)</pre>
+                <button class="copy-btn" onclick="copyCode('code5')">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 5: Modules and Pip -->
+    <div class="slide" data-slide="5">
+        <div class="slide-header">
+            <div class="slide-number">5</div>
+            <h2 class="slide-title">Modules and Pip</h2>
+        </div>
+        <div class="content-section">
+            <h3><i class="fas fa-puzzle-piece"></i> What are Modules?
+                <button class="flowchart-btn" onclick="showFlowchart('modules-flowchart')">
+                    <i class="fas fa-project-diagram"></i> View Flowchart
+                </button>
+            </h3>
+            <p>Think of modules like <strong>toolboxes and app stores</strong>:</p>
+            <ul class="custom-list">
+                <li><strong>🧰 Built-in Modules:</strong> Tools that come with Python</li>
+                <li><strong>📱 External Packages:</strong> Apps you download from store</li>
+                <li><strong>🔧 Import:</strong> Taking tools out of toolbox to use</li>
+            </ul>
+            
+            <div class="code-container">
+                <pre class="code-block" id="code6"># Built-in modules
+import math
+import random
+import datetime
+from os import path
+
+# Using built-in modules
+print(math.pi)                    # 3.141592653589793
+print(math.sqrt(16))              # 4.0
+print(random.randint(1, 10))      # Random number between 1-10
+print(datetime.datetime.now())    # Current date and time
+
+# Specific imports
+from math import pi, sqrt
+print(pi)        # 3.141592653589793
+print(sqrt(25))  # 5.0
+
+# Import with alias
+import datetime as dt
+now = dt.datetime.now()
+print(f"Current time: {now}")
+
+# Check if file exists
+if path.exists("my_file.txt"):
+    print("File exists")
+else:
+    print("File not found")</pre>
+                <button class="copy-btn" onclick="copyCode('code6')">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+
+            <h3><i class="fas fa-download"></i> Using Pip (Package Manager):</h3>
+            <div class="code-container">
+                <pre class="code-block" id="code7"># Installing packages with pip (run in terminal/command prompt)
+# pip install requests
+# pip install pandas
+# pip install matplotlib
+
+# Example: Using requests for web requests
+import requests
+
+def get_weather_info():
+    """Example of using external package"""
+    try:
+        # This is just an example - you'd need a real API key
+        response = requests.get("https://api.example.com/weather")
+        if response.status_code == 200:
+            return response.json()
+        else:
+            return "Failed to get weather data"
+    except Exception as e:
+        return f"Error: {e}"
+
+# Creating your own module
+# Save this in a file called 'my_utils.py'
+def calculate_area(length, width):
+    """Calculate rectangle area"""
+    return length * width
+
+def greet_user(name):
+    """Greet a user"""
+    return f"Hello, {name}!"
+
+# Then import it in another file:
+# from my_utils import calculate_area, greet_user
+# 
+# area = calculate_area(10, 5)
+# greeting = greet_user("Alice")</pre>
+                <button class="copy-btn" onclick="copyCode('code7')">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 6: Capstone Project - Library Management System -->
+    <div class="slide" data-slide="6">
+        <div class="slide-header">
+            <div class="slide-number">6</div>
+            <h2 class="slide-title">Capstone Project: Library Management System</h2>
+        </div>
+        <div class="content-section">
+            <p>Build a complete library management system using OOP principles.</p>
+            
+            <h3><i class="fas fa-book"></i> Book and Library Classes:</h3>
+            <div class="code-container">
+                <pre class="code-block" id="code8"># Library Management System - Part 1: Core Classes
+import datetime
+import json
+
+class Book:
+    def __init__(self, title, author, isbn, copies=1):
+        self.title = title
+        self.author = author
+        self.isbn = isbn
+        self.total_copies = copies
+        self.available_copies = copies
+        self.issued_to = []  # List of members who have this book
+    
+    def __str__(self):
+        return f"{self.title} by {self.author} (ISBN: {self.isbn})"
+    
+    def is_available(self):
+        return self.available_copies > 0
+    
+    def issue_book(self, member_id):
+        if self.is_available():
+            self.available_copies -= 1
+            issue_date = datetime.datetime.now().strftime("%Y-%m-%d")
+            self.issued_to.append({
+                'member_id': member_id,
+                'issue_date': issue_date
+            })
+            return True
+        return False
+    
+    def return_book(self, member_id):
+        for i, issue in enumerate(self.issued_to):
+            if issue['member_id'] == member_id:
+                self.available_copies += 1
+                self.issued_to.pop(i)
+                return True
+        return False
+
+class Member:
+    def __init__(self, name, member_id, email):
+        self.name = name
+        self.member_id = member_id
+        self.email = email
+        self.books_issued = []
+        self.join_date = datetime.datetime.now().strftime("%Y-%m-%d")
+    
+    def __str__(self):
+        return f"Member: {self.name} (ID: {self.member_id})"</pre>
+                <button class="copy-btn" onclick="copyCode('code8')">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+
+            <h3><i class="fas fa-building"></i> Library Management Class:</h3>
+            <div class="code-container">
+                <pre class="code-block" id="code9"># Library Management System - Part 2: Main Library Class
+class Library:
+    def __init__(self, name):
+        self.name = name
+        self.books = {}      # ISBN -> Book object
+        self.members = {}    # member_id -> Member object
+        self.load_data()
+    
+    def add_book(self, title, author, isbn, copies=1):
+        if isbn in self.books:
+            self.books[isbn].total_copies += copies
+            self.books[isbn].available_copies += copies
+            print(f"Added {copies} more copies of '{title}'")
+        else:
+            self.books[isbn] = Book(title, author, isbn, copies)
+            print(f"Added new book: '{title}' by {author}")
+    
+    def add_member(self, name, member_id, email):
+        if member_id not in self.members:
+            self.members[member_id] = Member(name, member_id, email)
+            print(f"Added new member: {name}")
+            return True
+        else:
+            print(f"Member ID {member_id} already exists")
+            return False
+    
+    def issue_book(self, isbn, member_id):
+        if isbn not in self.books:
+            return "Book not found"
+        if member_id not in self.members:
+            return "Member not found"
+        
+        book = self.books[isbn]
+        member = self.members[member_id]
+        
+        if book.issue_book(member_id):
+            member.books_issued.append(isbn)
+            return f"Book '{book.title}' issued to {member.name}"
+        else:
+            return "Book not available"
+    
+    def return_book(self, isbn, member_id):
+        if isbn not in self.books:
+            return "Book not found"
+        if member_id not in self.members:
+            return "Member not found"
+        
+        book = self.books[isbn]
+        member = self.members[member_id]
+        
+        if book.return_book(member_id) and isbn in member.books_issued:
+            member.books_issued.remove(isbn)
+            return f"Book '{book.title}' returned by {member.name}"
+        else:
+            return "Book was not issued to this member"</pre>
+                <button class="copy-btn" onclick="copyCode('code9')">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 7: Complete Library System -->
+    <div class="slide" data-slide="7">
+        <div class="slide-header">
+            <div class="slide-number">7</div>
+            <h2 class="slide-title">Complete Library System</h2>
+        </div>
+        <div class="content-section">
+            <h3><i class="fas fa-search"></i> Search and Display Methods:</h3>
+            <div class="code-container">
+                <pre class="code-block" id="code10"># Library Management System - Part 3: Search and Display
+class Library:  # Continuing the Library class
+    
+    def search_books(self, query):
+        """Search books by title or author"""
+        results = []
+        query = query.lower()
+        for book in self.books.values():
+            if (query in book.title.lower() or 
+                query in book.author.lower()):
+                results.append(book)
+        return results
+    
+    def display_books(self):
+        """Display all books"""
+        if not self.books:
+            print("No books in library")
+            return
+        
+        print(f"\n=== {self.name} - Book Catalog ===")
+        for book in self.books.values():
+            status = f"({book.available_copies}/{book.total_copies} available)"
+            print(f"{book} {status}")
+    
+    def display_members(self):
+        """Display all members"""
+        if not self.members:
+            print("No members registered")
+            return
+        
+        print(f"\n=== {self.name} - Members ===")
+        for member in self.members.values():
+            books_count = len(member.books_issued)
+            print(f"{member} - Books issued: {books_count}")
+    
+    def member_books(self, member_id):
+        """Show books issued to a member"""
+        if member_id not in self.members:
+            return "Member not found"
+        
+        member = self.members[member_id]
+        if not member.books_issued:
+            return f"{member.name} has no books issued"
+        
+        result = f"\nBooks issued to {member.name}:\n"
+        for isbn in member.books_issued:
+            book = self.books[isbn]
+            result += f"- {book}\n"
+        return result
+    
+    def save_data(self):
+        """Save library data to file"""
+        data = {
+            'books': {},
+            'members': {}
+        }
+        
+        # Save books
+        for isbn, book in self.books.items():
+            data['books'][isbn] = {
+                'title': book.title,
+                'author': book.author,
+                'total_copies': book.total_copies,
+                'available_copies': book.available_copies,
+                'issued_to': book.issued_to
+            }
+        
+        # Save members
+        for member_id, member in self.members.items():
+            data['members'][member_id] = {
+                'name': member.name,
+                'email': member.email,
+                'books_issued': member.books_issued,
+                'join_date': member.join_date
+            }
+        
+        try:
+            with open('library_data.json', 'w') as f:
+                json.dump(data, f, indent=2)
+            print("Library data saved successfully")
+        except Exception as e:
+            print(f"Error saving data: {e}")
+    
+    def load_data(self):
+        """Load library data from file"""
+        try:
+            with open('library_data.json', 'r') as f:
+                data = json.load(f)
+            
+            # Load books
+            for isbn, book_data in data.get('books', {}).items():
+                book = Book(
+                    book_data['title'],
+                    book_data['author'],
+                    isbn,
+                    book_data['total_copies']
+                )
+                book.available_copies = book_data['available_copies']
+                book.issued_to = book_data['issued_to']
+                self.books[isbn] = book
+            
+            # Load members
+            for member_id, member_data in data.get('members', {}).items():
+                member = Member(
+                    member_data['name'],
+                    member_id,
+                    member_data['email']
+                )
+                member.books_issued = member_data['books_issued']
+                member.join_date = member_data['join_date']
+                self.members[member_id] = member
+            
+            print("Library data loaded successfully")
+        except FileNotFoundError:
+            print("No existing data file found. Starting fresh.")
+        except Exception as e:
+            print(f"Error loading data: {e}")</pre>
+                <button class="copy-btn" onclick="copyCode('code10')">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 8: Main Application -->
+    <div class="slide" data-slide="8">
+        <div class="slide-header">
+            <div class="slide-number">8</div>
+            <h2 class="slide-title">Complete Library Application</h2>
+        </div>
+        <div class="content-section">
+            <h3><i class="fas fa-play"></i> Main Application Interface:</h3>
+            <div class="code-container">
+                <pre class="code-block" id="code11"># Library Management System - Part 4: Main Application
+def main():
+    library = Library("City Public Library")
+    
+    while True:
+        print(f"\n=== {library.name} Management System ===")
+        print("1. Add Book")
+        print("2. Add Member")
+        print("3. Issue Book")
+        print("4. Return Book")
+        print("5. Search Books")
+        print("6. Display All Books")
+        print("7. Display All Members")
+        print("8. Member's Books")
+        print("9. Save & Exit")
+        
+        choice = input("\nEnter your choice (1-9): ").strip()
+        
+        if choice == '1':
+            title = input("Book Title: ").strip()
+            author = input("Author: ").strip()
+            isbn = input("ISBN: ").strip()
+            copies = int(input("Number of copies: ") or 1)
+            library.add_book(title, author, isbn, copies)
+        
+        elif choice == '2':
+            name = input("Member Name: ").strip()
+            member_id = input("Member ID: ").strip()
+            email = input("Email: ").strip()
+            library.add_member(name, member_id, email)
+        
+        elif choice == '3':
+            isbn = input("Book ISBN: ").strip()
+            member_id = input("Member ID: ").strip()
+            result = library.issue_book(isbn, member_id)
+            print(result)
+        
+        elif choice == '4':
+            isbn = input("Book ISBN: ").strip()
+            member_id = input("Member ID: ").strip()
+            result = library.return_book(isbn, member_id)
+            print(result)
+        
+        elif choice == '5':
+            query = input("Search (title/author): ").strip()
+            results = library.search_books(query)
+            if results:
+                print(f"\nFound {len(results)} book(s):")
+                for book in results:
+                    status = f"({book.available_copies}/{book.total_copies} available)"
+                    print(f"- {book} {status}")
+            else:
+                print("No books found")
+        
+        elif choice == '6':
+            library.display_books()
+        
+        elif choice == '7':
+            library.display_members()
+        
+        elif choice == '8':
+            member_id = input("Member ID: ").strip()
+            result = library.member_books(member_id)
+            print(result)
+        
+        elif choice == '9':
+            library.save_data()
+            print("Thank you for using the Library Management System!")
+            break
+        
+        else:
+            print("Invalid choice. Please try again.")
+
+# Run the application
+if __name__ == "__main__":
+    main()</pre>
+                <button class="copy-btn" onclick="copyCode('code11')">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+
+            <div class="important-notes">
+                <h4><i class="fas fa-trophy"></i> Project Features:</h4>
+                <ul>
+                    <li><strong>OOP Design:</strong> Classes for Book, Member, and Library</li>
+                    <li><strong>Encapsulation:</strong> Private attributes and public methods</li>
+                    <li><strong>Data Persistence:</strong> Save/load data to JSON file</li>
+                    <li><strong>Search Functionality:</strong> Find books by title or author</li>
+                    <li><strong>Complete CRUD:</strong> Create, Read, Update, Delete operations</li>
+                    <li><strong>Error Handling:</strong> Graceful handling of edge cases</li>
+                    <li><strong>User Interface:</strong> Interactive menu system</li>
+                </ul>
+            </div>
+
+            <div class="important-notes">
+                <h4><i class="fas fa-lightbulb"></i> Alternative Project Ideas:</h4>
+                <ul>
+                    <li><strong>Student Grade Tracker:</strong> Classes for Student, Course, Grade</li>
+                    <li><strong>Banking System:</strong> Account, Transaction, Bank classes</li>
+                    <li><strong>Inventory Management:</strong> Product, Category, Store classes</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="navigation">
+        <button class="nav-btn prev-btn" onclick="changeSlide(-1)" aria-label="Previous slide">
+            <i class="fas fa-chevron-left"></i>
+        </button>
+        <div class="slide-counter">
+            <span id="currentSlide">1</span> / <span id="totalSlides">8</span>
+        </div>
+        <div style="display: flex; align-items: center;">
+            <button class="nav-btn next-btn" onclick="changeSlide(1)" aria-label="Next slide">
+                <i class="fas fa-chevron-right"></i>
+            </button>
+            <button class="fullscreen-btn" onclick="toggleFullscreen()" aria-label="Toggle fullscreen" id="fullscreenBtn">
+                <i class="fas fa-expand"></i>
+            </button>
+        </div>
+    </div>
+    
+    <!-- Flowchart Modals -->
+    <div id="class-object-flowchart" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeFlowchart('class-object-flowchart')">&times;</span>
+            <h2>Class and Object Creation Flowchart</h2>
+            <div id="class-object-chart" class="flowchart-container"></div>
+        </div>
+    </div>
+    
+    <div id="constructor-flowchart" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeFlowchart('constructor-flowchart')">&times;</span>
+            <h2>Constructor (__init__) Flowchart</h2>
+            <div id="constructor-chart" class="flowchart-container"></div>
+        </div>
+    </div>
+    
+    <div id="encapsulation-flowchart" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeFlowchart('encapsulation-flowchart')">&times;</span>
+            <h2>Encapsulation Flowchart</h2>
+            <div id="encapsulation-chart" class="flowchart-container"></div>
+        </div>
+    </div>
+    
+    <div id="inheritance-flowchart" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeFlowchart('inheritance-flowchart')">&times;</span>
+            <h2>Inheritance Flowchart</h2>
+            <div id="inheritance-chart" class="flowchart-container"></div>
+        </div>
+    </div>
+    
+    <div id="modules-flowchart" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeFlowchart('modules-flowchart')">&times;</span>
+            <h2>Modules and Imports Flowchart</h2>
+            <div id="modules-chart" class="flowchart-container"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentSlide = 0;
+    const totalSlides = 8;
+    const slideshowContainer = document.getElementById('slideshowContainer');
+    const fullscreenBtn = document.getElementById('fullscreenBtn');
+    let isFullscreen = false;
+
+    function updateSlideCounter() {
+        document.getElementById('currentSlide').textContent = currentSlide === 0 ? 1 : currentSlide;
+        document.getElementById('totalSlides').textContent = totalSlides;
+    }
+
+    function updateProgressBar() {
+        const progressBar = document.getElementById('progressBar');
+        const progress = currentSlide === 0 ? 0 : (currentSlide / totalSlides) * 100;
+        progressBar.style.width = `${progress}%`;
+    }
+
+    function goToSlide(slideIndex) {
+        document.querySelectorAll('.slide').forEach(slide => {
+            slide.classList.remove('active');
+        });
+        currentSlide = slideIndex;
+        document.querySelector(`.slide[data-slide="${currentSlide}"]`).classList.add('active');
+        updateSlideCounter();
+        updateProgressBar();
+        document.querySelector('.prev-btn').disabled = currentSlide === 0;
+        document.querySelector('.next-btn').disabled = currentSlide === totalSlides;
+    }
+
+    function changeSlide(direction) {
+        let newSlide = currentSlide + direction;
+        if (newSlide < 0) newSlide = 0;
+        if (newSlide > totalSlides) newSlide = totalSlides;
+        goToSlide(newSlide);
+    }
+
+    function copyCode(codeId) {
+        const codeElement = document.getElementById(codeId);
+        if (!codeElement) return;
+        
+        const textToCopy = codeElement.textContent;
+        const copyBtn = codeElement.parentElement.querySelector('.copy-btn');
+        
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                showCopySuccess(copyBtn);
+            }).catch(() => {
+                fallbackCopy(textToCopy, copyBtn);
+            });
+        } else {
+            fallbackCopy(textToCopy, copyBtn);
+        }
+    }
+    
+    function fallbackCopy(text, copyBtn) {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.focus();
+        textarea.select();
+        
+        try {
+            document.execCommand('copy');
+            showCopySuccess(copyBtn);
+        } catch (err) {
+            console.error('Copy failed:', err);
+        }
+        
+        document.body.removeChild(textarea);
+    }
+    
+    function showCopySuccess(copyBtn) {
+        if (!copyBtn) return;
+        copyBtn.innerHTML = '<i class="fas fa-check"></i>';
+        copyBtn.classList.add('copied');
+        
+        setTimeout(() => {
+            copyBtn.innerHTML = '<i class="fas fa-copy"></i>';
+            copyBtn.classList.remove('copied');
+        }, 2000);
+    }
+
+    function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+            if (slideshowContainer.requestFullscreen) {
+                slideshowContainer.requestFullscreen();
+            }
+            isFullscreen = true;
+            fullscreenBtn.innerHTML = '<i class="fas fa-compress"></i>';
+        } else {
+            if (document.exitFullscreen) {
+                document.exitFullscreen();
+            }
+            isFullscreen = false;
+            fullscreenBtn.innerHTML = '<i class="fas fa-expand"></i>';
+        }
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') changeSlide(1);
+        else if (e.key === 'ArrowLeft') changeSlide(-1);
+        else if (e.key === 'f' || e.key === 'F') toggleFullscreen();
+    });
+
+    // Flowchart functions
+    function showFlowchart(modalId) {
+        document.getElementById(modalId).style.display = 'block';
+        
+        if (modalId === 'class-object-flowchart') {
+            const container = document.getElementById('class-object-chart');
+            container.innerHTML = '';
+            
+            const classCode = `st=>start: START
+            define_class=>operation: class Dog
+            define_init=>operation: def __init__(self, name)
+            create_object=>operation: my_dog = Dog("Buddy")
+            call_init=>operation: __init__ called automatically
+            set_attributes=>operation: self.name = "Buddy"
+            use_object=>operation: print(my_dog.name)
+            e=>end: END
+            
+            st->define_class->define_init->create_object->call_init->set_attributes->use_object->e`;
+            
+            const chart = flowchart.parse(classCode);
+            chart.drawSVG('class-object-chart');
+        }
+        
+        if (modalId === 'constructor-flowchart') {
+            const container = document.getElementById('constructor-chart');
+            container.innerHTML = '';
+            
+            const constructorCode = `st=>start: START
+            create_object=>operation: obj = MyClass(args)
+            call_init=>operation: __init__(self, args) called
+            validate=>condition: Valid arguments?
+            set_attributes=>operation: Set instance attributes
+            initialize=>operation: Initialize object state
+            ready=>operation: Object ready to use
+            error=>operation: Raise error
+            e=>end: END
+            
+            st->create_object->call_init->validate
+            validate(yes)->set_attributes->initialize->ready->e
+            validate(no)->error->e`;
+            
+            const chart = flowchart.parse(constructorCode);
+            chart.drawSVG('constructor-chart');
+        }
+        
+        if (modalId === 'encapsulation-flowchart') {
+            const container = document.getElementById('encapsulation-chart');
+            container.innerHTML = '';
+            
+            const encapsulationCode = `st=>start: START
+            public_attr=>operation: self.public = value
+            private_attr=>operation: self._private = value
+            access_public=>operation: obj.public (OK)
+            access_private=>operation: obj._private (Not recommended)
+            public_method=>operation: def get_private(self)
+            return_private=>operation: return self._private
+            safe_access=>operation: obj.get_private() (Recommended)
+            e=>end: END
+            
+            st->public_attr->private_attr->access_public->access_private->public_method->return_private->safe_access->e`;
+            
+            const chart = flowchart.parse(encapsulationCode);
+            chart.drawSVG('encapsulation-chart');
+        }
+        
+        if (modalId === 'inheritance-flowchart') {
+            const container = document.getElementById('inheritance-chart');
+            container.innerHTML = '';
+            
+            const inheritanceCode = `st=>start: START
+            parent_class=>operation: class Animal
+            parent_method=>operation: def make_sound(self)
+            child_class=>operation: class Dog(Animal)
+            inherit=>operation: Inherits Animal methods
+            override=>operation: def make_sound(self): return "Woof!"
+            super_call=>operation: super().__init__()
+            new_method=>operation: def fetch(self)
+            create_child=>operation: dog = Dog()
+            use_inherited=>operation: dog.make_sound() -> "Woof!"
+            e=>end: END
+            
+            st->parent_class->parent_method->child_class->inherit->override->super_call->new_method->create_child->use_inherited->e`;
+            
+            const chart = flowchart.parse(inheritanceCode);
+            chart.drawSVG('inheritance-chart');
+        }
+        
+        if (modalId === 'modules-flowchart') {
+            const container = document.getElementById('modules-chart');
+            container.innerHTML = '';
+            
+            const modulesCode = `st=>start: START
+            import_module=>operation: import math
+            use_module=>operation: math.pi, math.sqrt()
+            from_import=>operation: from math import pi
+            direct_use=>operation: pi (no math. prefix)
+            install_package=>operation: pip install requests
+            import_package=>operation: import requests
+            use_package=>operation: requests.get(url)
+            e=>end: END
+            
+            st->import_module->use_module->from_import->direct_use->install_package->import_package->use_package->e`;
+            
+            const chart = flowchart.parse(modulesCode);
+            chart.drawSVG('modules-chart');
+        }
+    }
+    
+    function closeFlowchart(modalId) {
+        document.getElementById(modalId).style.display = 'none';
+    }
+    
+    // Close modal when clicking outside
+    window.onclick = function(event) {
+        if (event.target.classList.contains('modal')) {
+            event.target.style.display = 'none';
+        }
+    }
+
+    window.addEventListener('load', () => {
+        updateSlideCounter();
+        updateProgressBar();
+        document.querySelector('.prev-btn').disabled = true;
+    });
+</script>
+</body>
+</html>
